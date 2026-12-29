@@ -1,0 +1,111 @@
+{
+  "remission_trajectory": [
+    {
+      "years_followup": 2,
+      "remission_pct": 34.5,
+      "cohort": "McLean Study of Adult Development (MSAD)",
+      "citation": "Zanarini et al., Am J Psychiatry, 2003",
+      "doi": "10.1176/appi.ajp.160.2.274",
+      "note_en": "34.5% of hospitalized BPD patients (N=290) met criteria for symptomatic remission (no longer meeting DIB-R and DSM-III-R criteria for BPD) at the 2-year follow-up.",
+      "note_pt": "34,5% dos pacientes hospitalizados com TPB (N=290) atingiram critérios de remissão sintomática (deixando de preencher critérios DIB-R e DSM-III-R para TPB) no acompanhamento de 2 anos."
+    },
+    {
+      "years_followup": 4,
+      "remission_pct": 49.4,
+      "cohort": "McLean Study of Adult Development (MSAD)",
+      "citation": "Zanarini et al., Am J Psychiatry, 2003",
+      "doi": "10.1176/appi.ajp.160.2.274",
+      "note_en": "Nearly half (49.4%) met criteria for symptomatic remission by the 4-year follow-up; acute impulsive symptoms typically declined more rapidly than chronic affective or interpersonal vulnerabilities.",
+      "note_pt": "Quase metade (49,4%) atingiu critérios de remissão sintomática até o 4º ano; sintomas impulsivos agudos geralmente reduziram mais rápido do que vulnerabilidades afetivas ou interpessoais crônicas."
+    },
+    {
+      "years_followup": 6,
+      "remission_pct": 68.6,
+      "cohort": "McLean Study of Adult Development (MSAD)",
+      "citation": "Zanarini et al., Am J Psychiatry, 2003",
+      "doi": "10.1176/appi.ajp.160.2.274",
+      "note_en": "68.6% were in symptomatic remission at the 6-year follow-up (with 73.5% remitting at some point across the 6-year window), showing much greater diagnostic improvement than historically assumed.",
+      "note_pt": "68,6% estavam em remissão sintomática no marco de 6 anos (com 73,5% remitindo em algum momento da janela de 6 anos), demonstrando melhora diagnóstica muito superior à visão histórica."
+    },
+    {
+      "years_followup": 10,
+      "remission_pct": 93.0,
+      "cohort": "McLean Study of Adult Development (MSAD)",
+      "citation": "Zanarini et al., Am J Psychiatry, 2010",
+      "doi": "10.1176/appi.ajp.2009.09081130",
+      "note_en": "93% achieved symptomatic remission lasting at least 2 years (86% sustained >=4 years); independently, the CLPS 10-year cohort (Gunderson et al., 2011) observed 85% remission lasting >=12 months. Full functional recovery (remission plus good social and vocational functioning for >=2 years) was achieved by 50% in MSAD.",
+      "note_pt": "93% atingiram remissão sintomática por pelo menos 2 anos (86% sustentada por >=4 anos); de forma independente, a coorte CLPS de 10 anos (Gunderson et al., 2011) observou 85% de remissão por >=12 meses. A recuperação funcional plena (remissão aliada a bom funcionamento social e ocupacional por >=2 anos) foi atingida por 50% no MSAD."
+    },
+    {
+      "years_followup": 16,
+      "remission_pct": 99.0,
+      "cohort": "McLean Study of Adult Development (MSAD)",
+      "citation": "Zanarini et al., Am J Psychiatry, 2012",
+      "doi": "10.1176/appi.ajp.2011.11101550",
+      "note_en": "By 16 years, 99% had attained at least a 2-year symptomatic remission and 78% sustained an 8-year symptomatic remission. In contrast, sustained functional recovery (good social and vocational functioning alongside remission) ranged from 40% to 60%, highlighting the distinction between symptom relief and psychosocial recovery.",
+      "note_pt": "Aos 16 anos, 99% haviam atingido remissão sintomática de pelo menos 2 anos e 78% sustentaram remissão sintomática por 8 anos. Em contrapartida, a recuperação funcional sustentada (bom funcionamento social e ocupacional junto à remissão) variou de 40% a 60%, evidenciando a distinção entre alívio sintomático e recuperação psicossocial."
+    }
+  ],
+  "landmark_reviews": [
+    {
+      "id": "cochrane-2020",
+      "title": "Psychological therapies for people with borderline personality disorder",
+      "authors": "Storebø OJ, Stoffers-Winterling JM, Völlm BA, Kongerslev MT, Mattivi JT, Jørgensen MS, et al.",
+      "journal": "Cochrane Database of Systematic Reviews",
+      "year": 2020,
+      "studies_included": 75,
+      "participants_included": 4507,
+      "doi": "10.1002/14651858.CD012955.pub2",
+      "key_finding_en": "Structured psychotherapies showed clinically relevant reductions in BPD symptom severity, self-harm, suicide-related outcomes, and psychosocial impairment compared with treatment as usual, with DBT and MBT supported by the largest randomized trial evidence base.",
+      "key_finding_pt": "Psicoterapias estruturadas mostraram reduções clinicamente relevantes na gravidade dos sintomas de TPB, autoagressão, desfechos suicidas e prejuízo psicossocial em comparação ao tratamento usual, com DBT e MBT sustentadas pela maior base de ensaios clínicos randomizados."
+    },
+    {
+      "id": "cristea-2017-jama",
+      "title": "Efficacy of Psychotherapies for Borderline Personality Disorder: A Systematic Review and Meta-analysis",
+      "authors": "Cristea IA, Gentili C, Cotet CD, Palomba D, Barbui C, Cuijpers P",
+      "journal": "JAMA Psychiatry",
+      "year": 2017,
+      "studies_included": 33,
+      "participants_included": 2256,
+      "doi": "10.1001/jamapsychiatry.2016.4287",
+      "key_finding_en": "Evidence-based psychotherapies—particularly DBT and psychodynamic approaches (such as MBT and TFP)—produced statistically significant, durable improvements in BPD symptoms and self-harm at follow-up, though effect sizes were modest and sensitive to trial quality and publication bias.",
+      "key_finding_pt": "Psicoterapias baseadas em evidências — especialmente DBT e abordagens psicodinâmicas (como MBT e TFP) — produziram melhoras estatisticamente significativas e duradouras em sintomas de TPB e autoagressão no seguimento, ainda que com tamanhos de efeito moderados e sensíveis à qualidade metodológica e viés de publicação."
+    },
+    {
+      "id": "msad-2012-ajp",
+      "title": "Attainment and Stability of Sustained Symptomatic Remission and Recovery Among Patients With Borderline Personality Disorder and Axis II Comparison Subjects: A 16-Year Prospective Follow-Up Study",
+      "authors": "Zanarini MC, Frankenburg FR, Reich DB, Fitzmaurice G",
+      "journal": "American Journal of Psychiatry",
+      "year": 2012,
+      "studies_included": 1,
+      "participants_included": 290,
+      "doi": "10.1176/appi.ajp.2011.11101550",
+      "key_finding_en": "Over 16 years of prospective follow-up in MSAD (290 BPD patients and 72 Axis II comparisons), 78%–99% of BPD patients attained sustained symptomatic remission (8-year to 2-year windows), whereas 40%–60% attained sustained functional recovery combining remission with good social and vocational functioning.",
+      "key_finding_pt": "Ao longo de 16 anos de acompanhamento prospectivo no MSAD (290 pacientes com TPB e 72 controles com outros transtornos de personalidade), 78% a 99% atingiram remissão sintomática sustentada (janelas de 8 a 2 anos), enquanto 40% a 60% alcançaram recuperação funcional sustentada combinando remissão com bom funcionamento social e ocupacional."
+    },
+    {
+      "id": "clps-2011-agp",
+      "title": "Ten-Year Course of Borderline Personality Disorder: Psychopathology and Function From the Collaborative Longitudinal Personality Disorders Study",
+      "authors": "Gunderson JG, Stout RL, McGlashan TH, Shea MT, Morey LC, Grilo CM, et al.",
+      "journal": "Archives of General Psychiatry",
+      "year": 2011,
+      "studies_included": 1,
+      "participants_included": 175,
+      "doi": "10.1001/archgenpsychiatry.2011.37",
+      "key_finding_en": "In the 10-year prospective CLPS cohort (175 participants with BPD), 85% achieved symptomatic remission lasting at least 12 consecutive months with a low relapse rate (12%), but many continued to experience persistent social and vocational impairment requiring sustained rehabilitation.",
+      "key_finding_pt": "Na coorte prospectiva CLPS de 10 anos (175 participantes com TPB), 85% alcançaram remissão sintomática por pelo menos 12 meses consecutivos com baixa taxa de recaída (12%), porém muitos mantiveram prejuízos sociais e ocupacionais persistentes que demandam suporte psicossocial contínuo."
+    },
+    {
+      "id": "cochrane-pharm-2022",
+      "title": "Pharmacological interventions for people with borderline personality disorder",
+      "authors": "Stoffers-Winterling JM, Storebø OJ, Pereira Ribeiro J, Kongerslev MT, Völlm BA, Mattivi JT, et al.",
+      "journal": "Cochrane Database of Systematic Reviews",
+      "year": 2022,
+      "studies_included": 46,
+      "participants_included": 2769,
+      "doi": "10.1002/14651858.CD012956.pub2",
+      "key_finding_en": "Across 46 RCTs (2,769 participants), no pharmacological agent demonstrated robust, high-certainty efficacy for reducing core BPD severity; aligning with NICE and APA guidelines, medications should not be viewed as a first-line cure for core BPD and remain adjunctive for comorbidities or time-limited symptom targeting.",
+      "key_finding_pt": "Ao longo de 46 ensaios clínicos randomizados (2.769 participantes), nenhum fármaco demonstrou eficácia robusta de alta certeza para reduzir a gravidade nuclear do TPB; em linha com as diretrizes NICE e APA, medicamentos não constituem cura de primeira linha para o TPB e permanecem adjuvantes para comorbidades ou alívio sintomático monitorado."
+    }
+  ]
+}
