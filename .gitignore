@@ -39,3 +39,4 @@ web/.vercel/
 .env
 .env.local
 *.log
+.vercel

@@ -525,9 +525,9 @@ def extract_with_ollama(
     taxonomy: dict[str, Any],
     host: str,
     model: str,
-    timeout: float = 90.0,
+    timeout: float = 30.0,
     client: Any | None = None,
-    max_retries: int = 2,
+    max_retries: int = 1,
 ) -> ExtractedOutcome:
     """Extract structured clinical outcomes via local Ollama ``/api/chat`` JSON schema output."""
     therapy_ids = [str(t["therapy_id"]) for t in taxonomy.get("therapies") or []]
@@ -536,30 +536,32 @@ def extract_with_ollama(
     valid_therapies = set(therapy_ids) | {"Other"}
     valid_domains = set(domain_ids)
 
-    schema = build_ollama_json_schema(therapy_ids, domain_ids, directions)
     system_prompt = (
         "You are a rigorous clinical evidence extraction engine analyzing Borderline Personality "
-        "Disorder (BPD) research abstracts. Follow these strict rules:\n"
-        "1. NEVER fabricate statistics, sample sizes, or findings not explicitly stated in the text.\n"
-        "2. Set `evidence_quote` to a VERBATIM character-for-character substring copied directly "
-        "from the provided abstract supporting `result_direction`.\n"
-        "3. Use `result_direction='inconclusive'` if the text is a study protocol, ongoing trial, "
-        "or does not report clear outcome results.\n"
-        "4. Use `sample_size=null` if total N is not explicitly mentioned.\n"
-        "5. Output ONLY valid JSON matching the exact requested schema."
+        "Disorder (BPD) research abstracts. Return ONLY a single compact JSON object with these exact keys:\n"
+        f"- therapy_id: one of {therapy_ids + ['Other']}\n"
+        "- comparator: string or null (e.g. 'Treatment as Usual (TAU)', 'Waitlist', 'GPM', or null)\n"
+        "- sample_size: integer or null (ONLY if explicitly stated in the text)\n"
+        f"- outcome_domain: one of {domain_ids}\n"
+        f"- result_direction: one of {directions}\n"
+        "- reported_metric: concise summary of the finding (max 140 chars)\n"
+        "- evidence_quote: ONE short VERBATIM substring (max 240 chars) copied EXACTLY character-for-character "
+        "from the abstract without changing a single word or expanding acronyms.\n"
+        "Strict rules: NEVER fabricate numbers; use result_direction='inconclusive' for protocols or unclear outcomes."
     )
+    abstract_for_prompt = str(record.get("abstract", ""))[:2400]
     user_prompt = (
         f"Title: {record.get('title', '')}\n"
         f"Study Design: {record.get('study_design', '')}\n"
         f"Source: {record.get('source', '')}\n"
-        f"Abstract:\n{record.get('abstract', '')}"
+        f"Abstract:\n{abstract_for_prompt}"
     )
 
     payload = {
         "model": model,
         "stream": False,
-        "format": schema,
-        "options": {"temperature": 0, "num_ctx": 4096},
+        "format": "json",
+        "options": {"temperature": 0, "num_ctx": 2048, "num_predict": 380},
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -710,7 +712,7 @@ def run_extraction(
     ollama_processed = 0
     results_by_hash: dict[str, dict[str, Any]] = dict(existing_by_hash)
 
-    http_client = httpx.Client(timeout=90.0) if (httpx is not None and use_ollama) else None
+    http_client = httpx.Client(timeout=35.0) if (httpx is not None and use_ollama) else None
     try:
         for candidate in candidates:
             abstract_hash = str(candidate.get("abstract_hash") or "")
