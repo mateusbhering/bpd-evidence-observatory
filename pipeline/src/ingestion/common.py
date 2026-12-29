@@ -140,6 +140,14 @@ class PoliteHttpClient:
                         resp.raise_for_status()
                     resp.raise_for_status()
                     return resp.text
+                except httpx.HTTPStatusError as exc:
+                    if exc.response.status_code not in RETRYABLE_STATUS_CODES:
+                        raise
+                    last_error = exc
+                    if attempt < self.max_retries:
+                        self._sleep_backoff(attempt, exc.response.headers.get("Retry-After"))
+                        continue
+                    raise
                 except Exception as exc:
                     last_error = exc
                     if attempt < self.max_retries:
@@ -247,8 +255,10 @@ def write_jsonl(
         "file_sha256": hasher.hexdigest(),
     }
     manifest_path = output_path.parent / "_manifest.json"
-    with manifest_path.open("w", encoding="utf-8") as mfh:
+    manifest_tmp = manifest_path.with_suffix(".json.tmp")
+    with manifest_tmp.open("w", encoding="utf-8") as mfh:
         json.dump(manifest, mfh, indent=2, ensure_ascii=False)
+    os.replace(manifest_tmp, manifest_path)
 
     logger.info("Wrote %d records for %s to %s", count, source_id, output_path)
     return manifest

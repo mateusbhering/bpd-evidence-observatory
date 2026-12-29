@@ -67,23 +67,27 @@ def upsert_delta(spark: Any, df: Any, target_path: Path, merge_key: str) -> int:
     from delta.tables import DeltaTable
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    dedup_df = df.dropDuplicates([merge_key])
-    row_count = dedup_df.count()
-
-    if delta_table_exists(spark, target_path):
-        delta_tbl = DeltaTable.forPath(spark, str(target_path))
-        (
-            delta_tbl.alias("target")
-            .merge(dedup_df.alias("source"), f"target.{merge_key} = source.{merge_key}")
-            .whenMatchedUpdateAll()
-            .whenNotMatchedInsertAll()
-            .execute()
-        )
-        logger.info("Merged %d rows into Delta table %s (key=%s)", row_count, target_path, merge_key)
-    else:
-        dedup_df.write.format("delta").mode("overwrite").save(str(target_path))
-        logger.info("Created Delta table %s with %d rows", target_path, row_count)
-    return row_count
+    dedup_df = df.dropDuplicates([merge_key]).persist()
+    try:
+        row_count = dedup_df.count()
+        if delta_table_exists(spark, target_path):
+            delta_tbl = DeltaTable.forPath(spark, str(target_path))
+            (
+                delta_tbl.alias("target")
+                .merge(dedup_df.alias("source"), f"target.{merge_key} = source.{merge_key}")
+                .whenMatchedUpdateAll()
+                .whenNotMatchedInsertAll()
+                .execute()
+            )
+            logger.info(
+                "Merged %d rows into Delta table %s (key=%s)", row_count, target_path, merge_key
+            )
+        else:
+            dedup_df.write.format("delta").mode("overwrite").save(str(target_path))
+            logger.info("Created Delta table %s with %d rows", target_path, row_count)
+        return row_count
+    finally:
+        dedup_df.unpersist()
 
 
 def overwrite_delta(
@@ -93,14 +97,18 @@ def overwrite_delta(
 ) -> int:
     """Atomically overwrite a Delta Lake table with schema evolution enabled."""
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    row_count = df.count()
-    writer = (
-        df.write.format("delta")
-        .mode("overwrite")
-        .option("overwriteSchema", "true")
-    )
-    if partition_by:
-        writer = writer.partitionBy(*partition_by)
-    writer.save(str(target_path))
-    logger.info("Overwrote Delta table %s with %d rows", target_path, row_count)
-    return row_count
+    cached_df = df.persist()
+    try:
+        row_count = cached_df.count()
+        writer = (
+            cached_df.write.format("delta")
+            .mode("overwrite")
+            .option("overwriteSchema", "true")
+        )
+        if partition_by:
+            writer = writer.partitionBy(*partition_by)
+        writer.save(str(target_path))
+        logger.info("Overwrote Delta table %s with %d rows", target_path, row_count)
+        return row_count
+    finally:
+        cached_df.unpersist()

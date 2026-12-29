@@ -86,10 +86,12 @@ def unify_and_normalize_records(
         country_candidates: list[str] = []
         if oa_match and oa_match.get("countries"):
             country_candidates.extend(oa_match["countries"])
-        if row.get("country_hint"):
+        for aff in row.get("affiliations") or []:
+            if aff:
+                country_candidates.append(str(aff))
+        if row.get("country_hint") and str(row["country_hint"]) not in country_candidates:
             country_candidates.append(str(row["country_hint"]))
-        if row.get("journal_country"):
-            country_candidates.append(str(row["journal_country"]))
+        # Intentionally do NOT fall back to journal_country (publisher HQ skews country counts)
 
         primary_iso3, primary_name, iso3_list = _resolve_primary_country(country_candidates)
         title = str(row.get("title") or "").strip()
@@ -219,7 +221,13 @@ def unify_and_normalize_records(
                 "country_iso3": primary_iso3,
                 "countries_iso3": iso3_list,
                 "study_design": study_design,
-                "is_high_evidence": bool(study_design is not None and len(summary) >= 80),
+                # Only ClinicalTrials with posted results enter efficacy outcome extraction;
+                # prospective/recruiting protocols remain tracked in publications_all & global landscape.
+                "is_high_evidence": bool(
+                    study_design is not None
+                    and len(summary) >= 80
+                    and bool(row.get("has_results"))
+                ),
                 "therapy_id": therapy_id,
                 "outcome_domain": outcome_domain,
                 "mentions_remission_recovery": bool(_REMISSION_RE.search(full_text)),

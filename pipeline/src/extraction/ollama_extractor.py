@@ -14,6 +14,7 @@ import json
 import logging
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -67,9 +68,19 @@ _NEGATIVE_PATTERNS: tuple[str, ...] = (
     r"\bfailed to show\b",
     r"\bno evidence of (?:superiority|benefit|efficacy|effect)\b",
     r"\bno significant effect\b",
+)
+
+_ACTIVE_EQUIVALENCE_PATTERNS: tuple[str, ...] = (
     r"\bcomparable efficacy\b",
     r"\bequally effective\b",
     r"\bsimilar outcomes in both\b",
+    r"\bnon[- ]?inferior(?:ity)?\b",
+    r"\bboth (?:groups|treatments|interventions|therapies|arms) (?:showed|demonstrated|achieved|experienced|had|improved)\b",
+)
+
+_INACTIVE_COMPARATOR_RE = re.compile(
+    r"\b(?:placebo|treatment[\s-]+as[\s-]+usual|tau|wait[\s-]?list|waiting[\s-]+list|no[- ]treatment|standard care|usual care)\b",
+    re.IGNORECASE,
 )
 
 _INCONCLUSIVE_PATTERNS: tuple[str, ...] = (
@@ -103,27 +114,42 @@ _PARTIAL_PATTERNS: tuple[str, ...] = (
 
 _POSITIVE_PATTERNS: tuple[str, ...] = (
     r"\bsignificantly reduced\b",
+    r"\breduced significantly\b",
     r"\bsignificant reduction\b",
     r"\bsignificant reductions\b",
     r"\bsignificantly improved\b",
+    r"\bimproved significantly\b",
     r"\bsignificant improvement\b",
     r"\bsignificant improvements\b",
     r"\bsignificantly lower\b",
     r"\bsignificantly greater\b",
     r"\bsignificantly decreased\b",
+    r"\bdecreased significantly\b",
     r"\bsignificant decrease\b",
+    r"\bsignificant decreases\b",
+    r"\bsignificant effect\b",
+    r"\bsignificant effects\b",
     r"\bclinically (?:significant|meaningful|relevant)\b",
-    r"\b(?:is|was|were|proved|demonstrated to be) (?:an )?effective\b",
+    r"\b(?:is|was|were|are|proved|demonstrated to be|found to be) (?:an )?(?:effective|efficacious|beneficial)\b",
+    r"\beffective (?:in|for|at) (?:reducing|treating|improving|decreasing)\b",
+    r"\befficacious (?:in|for|at)\b",
     r"\bsuperior to\b",
     r"\bstatistically significant\b",
     r"\bsustained remission\b",
     r"\bsymptomatic remission\b",
     r"\bachieved remission\b",
     r"\bremission rate\b",
+    r"\bhigher (?:rates? of )?(?:remission|recovery)\b",
     r"\blarge effect\b",
     r"\bmedium[- ]to[- ]large\b",
-    r"\bsubstantial reduction\b",
+    r"\bmoderate[- ]to[- ]large\b",
+    r"\bsubstantial (?:reduction|improvement|decrease)\b",
     r"\bmarkedly reduced\b",
+    r"\bgreater (?:reduction|reductions|improvement|improvements)\b",
+    r"\bsymptoms? (?:significantly )?(?:decreased|improved|declined|remitted)\b",
+    r"\bfewer (?:hospitalizations|suicide attempts|self[- ]harm|inpatient days)\b",
+    r"\bfavorable (?:outcomes?|results?|effects?)\b",
+    r"\bbeneficial effects?\b",
 )
 
 
@@ -357,17 +383,34 @@ def _infer_result_direction(text: str, study_source: str, overall_status: str | 
         return "inconclusive"
 
     low = text.lower()
-    if any(re.search(p, low) for p in _NEGATIVE_PATTERNS):
+    has_positive = any(re.search(p, low) for p in _POSITIVE_PATTERNS)
+    has_partial = any(re.search(p, low) for p in _PARTIAL_PATTERNS)
+    has_negative = any(re.search(p, low) for p in _NEGATIVE_PATTERNS)
+    has_active_equiv = any(re.search(p, low) for p in _ACTIVE_EQUIVALENCE_PATTERNS)
+    has_inactive_comp = bool(_INACTIVE_COMPARATOR_RE.search(low))
+
+    # Active-comparator equivalence trials (e.g., DBT vs GPM where both arms showed
+    # significant within-group clinical improvement) should NOT be classified as no_difference.
+    if has_active_equiv and has_positive and not has_inactive_comp:
+        return "partial_improvement" if has_partial else "significant_improvement"
+
+    if has_negative:
+        # Head-to-head active therapy equivalence with explicit positive clinical gains
+        if has_active_equiv and not has_inactive_comp:
+            return "partial_improvement"
         return "no_difference"
+
+    if has_active_equiv and not has_inactive_comp:
+        return "partial_improvement"
+
     if any(re.search(p, low) for p in _INCONCLUSIVE_PATTERNS):
         # Only mark inconclusive if there is not also an explicit positive result
-        if not any(re.search(p, low) for p in _POSITIVE_PATTERNS):
+        if not has_positive:
             return "inconclusive"
-    if any(re.search(p, low) for p in _POSITIVE_PATTERNS):
-        if any(re.search(p, low) for p in _PARTIAL_PATTERNS):
-            return "partial_improvement"
-        return "significant_improvement"
-    if any(re.search(p, low) for p in _PARTIAL_PATTERNS):
+
+    if has_positive:
+        return "partial_improvement" if has_partial else "significant_improvement"
+    if has_partial:
         return "partial_improvement"
     return "inconclusive"
 
@@ -379,7 +422,7 @@ def _build_reported_metric(
     study_design: str,
 ) -> str:
     stat_match = re.search(
-        r"((?:g|d|r|OR|HR|RR|SMD)\s*=\s*-?\d+(?:\.\d+)?|p\s*[<≤=]\s*0?\.\d+|\d+(?:\.\d+)?%)",
+        r"((?:g|d|r|OR|HR|RR|SMD)\s*=\s*-?\d+(?:\.\d+)?|p\s*[<≤=]\s*0?\.\d+|\d+(?:\.\d+)?%(?!\s*(?:CI|confidence|CrI|credible)))",
         evidence_quote,
         flags=re.IGNORECASE,
     )
@@ -483,11 +526,15 @@ def extract_with_ollama(
     host: str,
     model: str,
     timeout: float = 90.0,
+    client: Any | None = None,
+    max_retries: int = 2,
 ) -> ExtractedOutcome:
     """Extract structured clinical outcomes via local Ollama ``/api/chat`` JSON schema output."""
     therapy_ids = [str(t["therapy_id"]) for t in taxonomy.get("therapies") or []]
     domain_ids = [str(d["domain_id"]) for d in taxonomy.get("outcome_domains") or []]
     directions = list(taxonomy.get("result_directions") or [])
+    valid_therapies = set(therapy_ids) | {"Other"}
+    valid_domains = set(domain_ids)
 
     schema = build_ollama_json_schema(therapy_ids, domain_ids, directions)
     system_prompt = (
@@ -520,23 +567,58 @@ def extract_with_ollama(
     }
 
     url = f"{host.rstrip('/')}/api/chat"
-    if httpx is not None:
-        resp = httpx.post(url, json=payload, timeout=timeout)
-        resp.raise_for_status()
-        body = resp.json()
-    else:  # pragma: no cover
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            body = json.loads(resp.read().decode("utf-8"))
+    retryable_codes = {408, 429, 502, 503, 504}
+    body: dict[str, Any] | None = None
 
-    content = (body.get("message") or {}).get("content") or ""
+    for attempt in range(max_retries + 1):
+        try:
+            if httpx is not None:
+                if client is not None:
+                    resp = client.post(url, json=payload, timeout=timeout)
+                else:
+                    resp = httpx.post(url, json=payload, timeout=timeout)
+                if resp.status_code in retryable_codes and attempt < max_retries:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                body = resp.json()
+                break
+            else:  # pragma: no cover
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=timeout) as resp:
+                    body = json.loads(resp.read().decode("utf-8"))
+                break
+        except Exception as exc:
+            is_retryable = True
+            if httpx is not None and isinstance(exc, httpx.HTTPStatusError):
+                is_retryable = exc.response.status_code in retryable_codes
+            if is_retryable and attempt < max_retries:
+                logger.warning(
+                    "Transient Ollama error for %s (attempt %d/%d): %s",
+                    record.get("study_id"),
+                    attempt + 1,
+                    max_retries,
+                    exc,
+                )
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise
+
+    content = ((body or {}).get("message") or {}).get("content") or ""
     parsed = json.loads(content)
-    return ExtractedOutcome.model_validate(parsed)
+    outcome = ExtractedOutcome.model_validate(parsed)
+
+    # Strictly validate Ollama outputs against clinical_taxonomy.json before returning
+    if outcome.therapy_id not in valid_therapies:
+        raise ValueError(f"Ollama returned unknown therapy_id: {outcome.therapy_id!r}")
+    if outcome.outcome_domain not in valid_domains:
+        raise ValueError(f"Ollama returned unknown outcome_domain: {outcome.outcome_domain!r}")
+    return outcome
 
 
 def _save_jsonl_checkpoint(records: list[dict[str, Any]], path: Path) -> None:
@@ -554,7 +636,8 @@ def run_extraction(
     mode: str = "auto",
     ollama_host: str | None = None,
     ollama_model: str | None = None,
-    limit: int | None = None,
+    ollama_limit: int | None = None,
+    max_total: int | None = None,
     checkpoint_interval: int = 25,
     taxonomy: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
@@ -566,25 +649,39 @@ def run_extraction(
         mode: ``"auto"`` (Ollama if available else deterministic), ``"ollama"``, or ``"deterministic"``.
         ollama_host: Base URL for Ollama server (default ``OLLAMA_HOST`` env or ``http://localhost:11434``).
         ollama_model: Ollama model name (default ``OLLAMA_MODEL`` env or ``qwen2.5:7b``).
-        limit: Optional maximum number of NEW records to process in this run (for fast local runs).
+        ollama_limit: Optional cap on NEW Ollama LLM calls. In ``auto`` mode, once ``ollama_limit``
+            is reached, extraction switches to ``deterministic_clinical_parser`` and continues
+            processing ALL remaining candidates (never truncating the dataset).
+        max_total: Optional hard cap on total newly processed records (default ``None`` = all).
         checkpoint_interval: Persist checkpoint every N newly processed records.
         taxonomy: Optional preloaded taxonomy dictionary.
 
     Returns:
-        Full list of extracted Silver raw outcome records (existing cached + newly extracted).
+        Full list of extracted Silver raw outcome records strictly matching current ``candidates``.
     """
     tax = taxonomy or load_clinical_taxonomy()
     staging_path = output_jsonl_path or (get_silver_dir() / "_staging" / "treatment_outcomes_raw.jsonl")
     host = ollama_host or os.environ.get("OLLAMA_HOST", "http://localhost:11434")
     model = ollama_model or os.environ.get("OLLAMA_MODEL", "qwen2.5:7b")
 
+    current_hashes = {
+        str(c.get("abstract_hash") or "") for c in candidates if c.get("abstract_hash")
+    }
+
     existing_by_hash: dict[str, dict[str, Any]] = {}
     if staging_path.exists():
+        loaded_total = 0
         for rec in read_jsonl(staging_path):
-            h = rec.get("abstract_hash")
-            if h:
-                existing_by_hash[str(h)] = rec
-        logger.info("Loaded %d cached extractions from %s", len(existing_by_hash), staging_path)
+            loaded_total += 1
+            h = str(rec.get("abstract_hash") or "")
+            if h and h in current_hashes:
+                existing_by_hash[h] = rec
+        logger.info(
+            "Loaded %d/%d cached extractions matching current candidates from %s",
+            len(existing_by_hash),
+            loaded_total,
+            staging_path,
+        )
 
     use_ollama = False
     if mode == "deterministic":
@@ -600,78 +697,104 @@ def run_extraction(
             )
 
     logger.info(
-        "Starting structured extraction: candidates=%d, cached=%d, mode=%s, active_engine=%s",
+        "Starting structured extraction: candidates=%d, cached=%d, mode=%s, active_engine=%s, ollama_limit=%s, max_total=%s",
         len(candidates),
         len(existing_by_hash),
         mode,
         f"ollama:{model}" if use_ollama else "deterministic_clinical_parser",
+        ollama_limit,
+        max_total,
     )
 
     processed_new = 0
+    ollama_processed = 0
     results_by_hash: dict[str, dict[str, Any]] = dict(existing_by_hash)
 
-    for candidate in candidates:
-        abstract_hash = str(candidate.get("abstract_hash") or "")
-        if not abstract_hash or abstract_hash in results_by_hash:
-            continue
-        if limit is not None and processed_new >= limit:
-            # If Ollama was limited for speed in auto mode, finish remaining with deterministic parser
-            if use_ollama and mode == "auto":
-                use_ollama = False
-            else:
+    http_client = httpx.Client(timeout=90.0) if (httpx is not None and use_ollama) else None
+    try:
+        for candidate in candidates:
+            abstract_hash = str(candidate.get("abstract_hash") or "")
+            if not abstract_hash or abstract_hash in results_by_hash:
+                continue
+            if max_total is not None and processed_new >= max_total:
                 break
 
-        method = "deterministic_clinical_parser"
-        model_label = "deterministic-clinical-v1"
-        outcome: ExtractedOutcome
+            if use_ollama and ollama_limit is not None and ollama_processed >= ollama_limit:
+                if mode == "auto":
+                    logger.info(
+                        "Reached ollama_limit=%d; switching remaining candidates to deterministic_clinical_parser.",
+                        ollama_limit,
+                    )
+                    use_ollama = False
+                else:
+                    break
 
-        if use_ollama:
-            try:
-                outcome = extract_with_ollama(candidate, taxonomy=tax, host=host, model=model)
-                method = "ollama_qwen"
-                model_label = model
-            except Exception as exc:
-                logger.warning(
-                    "Ollama extraction failed for %s (%s); falling back to deterministic parser.",
-                    candidate.get("study_id"),
-                    exc,
-                )
+            method = "deterministic_clinical_parser"
+            model_label = "deterministic-clinical-v1"
+            outcome: ExtractedOutcome
+
+            if use_ollama:
+                try:
+                    outcome = extract_with_ollama(
+                        candidate,
+                        taxonomy=tax,
+                        host=host,
+                        model=model,
+                        client=http_client,
+                    )
+                    method = "ollama_qwen"
+                    model_label = model
+                    ollama_processed += 1
+                except Exception as exc:
+                    logger.warning(
+                        "Ollama extraction failed for %s (%s); falling back to deterministic parser.",
+                        candidate.get("study_id"),
+                        exc,
+                    )
+                    outcome = deterministic_clinical_parser(candidate, taxonomy=tax)
+            else:
                 outcome = deterministic_clinical_parser(candidate, taxonomy=tax)
-        else:
-            outcome = deterministic_clinical_parser(candidate, taxonomy=tax)
 
-        outcome_dict = outcome.model_dump()
-        full_record = ExtractionResult(
-            study_id=str(candidate["study_id"]),
-            source=str(candidate["source"]),
-            abstract_hash=abstract_hash,
-            title=str(candidate.get("title") or ""),
-            year=candidate.get("year"),
-            country=candidate.get("country"),
-            country_iso3=candidate.get("country_iso3"),
-            study_design=str(candidate.get("study_design") or "Interventional Trial"),  # type: ignore[arg-type]
-            therapy_id=str(outcome_dict["therapy_id"]),
-            comparator=outcome_dict.get("comparator"),
-            sample_size=outcome_dict.get("sample_size"),
-            outcome_domain=str(outcome_dict["outcome_domain"]),
-            result_direction=str(outcome_dict["result_direction"]),  # type: ignore[arg-type]
-            reported_metric=str(outcome_dict["reported_metric"]),
-            evidence_quote=str(outcome_dict["evidence_quote"]),
-            original_abstract=str(candidate.get("abstract") or ""),
-            extraction_method=method,  # type: ignore[arg-type]
-            extraction_model=model_label,
-            extracted_at=utc_now_iso(),
-            url=str(candidate.get("url") or ""),
-            doi=candidate.get("doi"),
-            cited_by_count=int(candidate.get("cited_by_count") or 0),
-        ).model_dump()
+            outcome_dict = outcome.model_dump()
+            full_record = ExtractionResult(
+                study_id=str(candidate["study_id"]),
+                source=str(candidate["source"]),
+                abstract_hash=abstract_hash,
+                title=str(candidate.get("title") or ""),
+                year=candidate.get("year"),
+                country=candidate.get("country"),
+                country_iso3=candidate.get("country_iso3"),
+                study_design=str(candidate.get("study_design") or "Interventional Trial"),  # type: ignore[arg-type]
+                therapy_id=str(outcome_dict["therapy_id"]),
+                comparator=outcome_dict.get("comparator"),
+                sample_size=outcome_dict.get("sample_size"),
+                outcome_domain=str(outcome_dict["outcome_domain"]),
+                result_direction=str(outcome_dict["result_direction"]),  # type: ignore[arg-type]
+                reported_metric=str(outcome_dict["reported_metric"]),
+                evidence_quote=str(outcome_dict["evidence_quote"]),
+                original_abstract=str(candidate.get("abstract") or ""),
+                extraction_method=method,  # type: ignore[arg-type]
+                extraction_model=model_label,
+                extracted_at=utc_now_iso(),
+                url=str(candidate.get("url") or ""),
+                doi=candidate.get("doi"),
+                cited_by_count=int(candidate.get("cited_by_count") or 0),
+            ).model_dump()
 
-        results_by_hash[abstract_hash] = full_record
-        processed_new += 1
+            results_by_hash[abstract_hash] = full_record
+            processed_new += 1
 
-        if processed_new % checkpoint_interval == 0:
-            _save_jsonl_checkpoint(list(results_by_hash.values()), staging_path)
-            logger.info("Checkpointed %d extracted outcomes (+%d new)", len(results_by_hash), processed_new)
+            if processed_new % checkpoint_interval == 0:
+                _save_jsonl_checkpoint(list(results_by_hash.values()), staging_path)
+                logger.info(
+                    "Checkpointed %d extracted outcomes (+%d new, ollama=%d)",
+                    len(results_by_hash),
+                    processed_new,
+                    ollama_processed,
+                )
+    finally:
+        if http_client is not None:
+            http_client.close()
 
     ordered_results = sorted(
         results_by_hash.values(),
@@ -679,16 +802,18 @@ def run_extraction(
     )
     _save_jsonl_checkpoint(ordered_results, staging_path)
     logger.info(
-        "Extraction complete: total=%d, newly_processed=%d",
+        "Extraction complete: total=%d, newly_processed=%d, ollama_processed=%d",
         len(ordered_results),
         processed_new,
+        ollama_processed,
     )
     return ordered_results
 
 
 def run_spark_extraction(
     mode: str = "auto",
-    limit: int | None = None,
+    ollama_limit: int | None = None,
+    max_total: int | None = None,
     checkpoint_interval: int = 25,
 ) -> dict[str, int]:
     """Read Silver candidates Delta table, run incremental extraction, upsert into Delta table."""
@@ -716,7 +841,8 @@ def run_spark_extraction(
             candidates=candidates,
             output_jsonl_path=staging_path,
             mode=mode,
-            limit=limit,
+            ollama_limit=ollama_limit,
+            max_total=max_total,
             checkpoint_interval=checkpoint_interval,
         )
 
@@ -758,12 +884,14 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="Run structured BPD clinical outcome extraction")
     parser.add_argument("--mode", choices=["auto", "ollama", "deterministic"], default="auto")
-    parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--ollama-limit", "--limit", dest="ollama_limit", type=int, default=None)
+    parser.add_argument("--max-total", type=int, default=None)
     parser.add_argument("--checkpoint-interval", type=int, default=25)
     args = parser.parse_args()
     stats = run_spark_extraction(
         mode=args.mode,
-        limit=args.limit,
+        ollama_limit=args.ollama_limit,
+        max_total=args.max_total,
         checkpoint_interval=args.checkpoint_interval,
     )
     logger.info("Structured extraction summary: %s", stats)

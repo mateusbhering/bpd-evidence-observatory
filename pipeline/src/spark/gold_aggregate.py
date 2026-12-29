@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import logging
 import os
@@ -170,9 +171,9 @@ def build_gold_payloads(
         }
         positive_count = directions["significant_improvement"] + directions["partial_improvement"]
         decisive_count = total - directions["inconclusive"]
-        # Strictly audited study share: positive / total verified studies (never fabricated pooled meta-analysis)
-        positive_rate = round((positive_count / total) * 100.0, 1) if total > 0 else 0.0
-        _ = decisive_count  # kept transparent; positive_rate_pct uses total verified studies per contract
+        # Aligned with overview_kpis.positive_evidence_share_pct: share among decisive audited outcomes
+        # while exposing all 4 raw direction counts transparently.
+        positive_rate = round((positive_count / decisive_count) * 100.0, 1) if decisive_count > 0 else 0.0
 
         by_domain: list[dict[str, Any]] = []
         for d_cfg in tax_domains:
@@ -237,12 +238,13 @@ def build_gold_payloads(
     # 4. evidence_timeline.json
     therapy_keys = [str(t["therapy_id"]) for t in tax_therapies] + ["Other"]
     yearly_buckets: dict[int, dict[str, Any]] = {}
+    upper_year_bound = datetime.now(timezone.utc).year + 1
     valid_years = [
         int(p["year"])
         for p in publications
-        if p.get("year") is not None and MIN_TIMELINE_YEAR <= int(p["year"]) <= 2026
+        if p.get("year") is not None and MIN_TIMELINE_YEAR <= int(p["year"]) <= upper_year_bound
     ]
-    max_year = max(valid_years) if valid_years else 2026
+    max_year = max(valid_years) if valid_years else datetime.now(timezone.utc).year
 
     for pub in publications:
         yr = pub.get("year")
@@ -341,8 +343,14 @@ def build_gold_payloads(
         c_info = resolve_country(iso3)
         name_en = c_info.name_en if c_info else str((who_row or {}).get("country_name") or iso3)
         name_pt = c_info.name_pt if c_info else name_en
-        iso2 = c_info.iso2 if c_info else iso3[:2]
+        iso2 = c_info.iso2 if c_info else ""
         region = c_info.region if c_info else str((who_row or {}).get("who_region") or "Other")
+
+        psychiatrists = who_row.get("psychiatrists_per_100k") if who_row else None
+        psychologists = who_row.get("psychologists_per_100k") if who_row else None
+        nurses = who_row.get("nurses_per_100k") if who_row else None
+        workforce = who_row.get("mental_health_workforce_per_100k") if who_row else None
+        who_year = who_row.get("who_data_year") if who_row else None
 
         countries_payload.append(
             {
@@ -354,12 +362,11 @@ def build_gold_payloads(
                 "clinical_trials_count": t_cnt,
                 "recruiting_trials_count": r_cnt,
                 "publications_count": p_cnt,
-                "psychiatrists_per_100k": who_row.get("psychiatrists_per_100k") if who_row else None,
-                "psychologists_per_100k": who_row.get("psychologists_per_100k") if who_row else None,
-                "mental_health_workforce_per_100k": (
-                    who_row.get("mental_health_workforce_per_100k") if who_row else None
-                ),
-                "who_data_year": who_row.get("who_data_year") if who_row else None,
+                "psychiatrists_per_100k": float(psychiatrists) if psychiatrists is not None else None,
+                "psychologists_per_100k": float(psychologists) if psychologists is not None else None,
+                "nurses_per_100k": float(nurses) if nurses is not None else None,
+                "mental_health_workforce_per_100k": float(workforce) if workforce is not None else None,
+                "who_data_year": int(who_year) if who_year is not None else None,
             }
         )
 
@@ -599,6 +606,7 @@ def run_gold_aggregate(output_dir: Path | None = None) -> dict[str, int]:
                 T.StructField("publications_count", T.IntegerType(), False),
                 T.StructField("psychiatrists_per_100k", T.DoubleType(), True),
                 T.StructField("psychologists_per_100k", T.DoubleType(), True),
+                T.StructField("nurses_per_100k", T.DoubleType(), True),
                 T.StructField("mental_health_workforce_per_100k", T.DoubleType(), True),
                 T.StructField("who_data_year", T.IntegerType(), True),
             ]
@@ -624,10 +632,37 @@ def run_gold_aggregate(output_dir: Path | None = None) -> dict[str, int]:
                 T.StructField("doi", T.StringType(), True),
             ]
         )
+        landscape_rows = [
+            {
+                **row,
+                "psychiatrists_per_100k": (
+                    float(row["psychiatrists_per_100k"])
+                    if row.get("psychiatrists_per_100k") is not None
+                    else None
+                ),
+                "psychologists_per_100k": (
+                    float(row["psychologists_per_100k"])
+                    if row.get("psychologists_per_100k") is not None
+                    else None
+                ),
+                "nurses_per_100k": (
+                    float(row["nurses_per_100k"])
+                    if row.get("nurses_per_100k") is not None
+                    else None
+                ),
+                "mental_health_workforce_per_100k": (
+                    float(row["mental_health_workforce_per_100k"])
+                    if row.get("mental_health_workforce_per_100k") is not None
+                    else None
+                ),
+                "who_data_year": (
+                    int(row["who_data_year"]) if row.get("who_data_year") is not None else None
+                ),
+            }
+            for row in payloads["global_landscape.json"]["countries"]
+        ]
         overwrite_delta(
-            spark.createDataFrame(
-                payloads["global_landscape.json"]["countries"], schema=landscape_schema
-            ),
+            spark.createDataFrame(landscape_rows, schema=landscape_schema),
             gold_path("global_landscape"),
         )
         overwrite_delta(

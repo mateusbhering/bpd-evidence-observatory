@@ -11,12 +11,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 _SRC_DIR = Path(__file__).resolve().parents[1] / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
 from config import load_clinical_taxonomy, load_longitudinal_benchmarks, resolve_country
+from extraction.schemas import ExtractedOutcome
 from extraction.ollama_extractor import (
     classify_study_design,
     deterministic_clinical_parser,
@@ -311,6 +313,107 @@ class TestTaxonomyAndExtraction(unittest.TestCase):
         self.assertEqual(parsed.therapy_id, "Pharmacotherapy")
         self.assertEqual(parsed.result_direction, "no_difference")
 
+    def test_deterministic_parser_active_comparator_equivalence(self) -> None:
+        abstract = (
+            "In this randomized controlled trial (N = 180) comparing Dialectical Behavior Therapy "
+            "versus General Psychiatric Management (GPM), both treatments showed significant "
+            "reductions in self-harm and BPD symptom severity with comparable efficacy."
+        )
+        candidate = {
+            "study_id": "PMID:999003",
+            "source": "pubmed",
+            "title": "DBT vs GPM Randomized Controlled Trial",
+            "abstract": abstract,
+            "study_design": "RCT",
+        }
+        parsed = deterministic_clinical_parser(candidate, self.taxonomy)
+        self.assertEqual(parsed.therapy_id, "DBT")
+        self.assertEqual(parsed.result_direction, "significant_improvement")
+
+    def test_ollama_limit_switches_to_deterministic_without_truncating(self) -> None:
+        candidates = [
+            {
+                "study_id": f"PMID:88800{i}",
+                "source": "pubmed",
+                "abstract_hash": f"hash_88800{i}",
+                "title": f"DBT Trial {i}",
+                "abstract": (
+                    f"In randomized trial {i} (N = 100), Dialectical Behavior Therapy "
+                    "significantly reduced self-harm episodes compared with TAU."
+                ),
+                "year": 2024,
+                "country": "United States",
+                "country_iso3": "USA",
+                "study_design": "RCT",
+                "therapy_id": "DBT",
+                "url": f"https://pubmed.ncbi.nlm.nih.gov/88800{i}/",
+                "doi": f"10.1000/test.88800{i}",
+                "cited_by_count": 10,
+            }
+            for i in range(3)
+        ]
+        mock_outcome = ExtractedOutcome(
+            therapy_id="DBT",
+            comparator="Treatment as Usual (TAU)",
+            sample_size=100,
+            outcome_domain="self_harm_suicidality",
+            result_direction="significant_improvement",
+            reported_metric="Significant reduction in self-harm",
+            evidence_quote="Dialectical Behavior Therapy significantly reduced self-harm episodes compared with TAU.",
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            staging = Path(tmpdir) / "outcomes.jsonl"
+            # Seed a stale hash not in current candidates to verify cache pruning
+            staging.write_text(
+                json.dumps({"abstract_hash": "stale_hash_removed", "study_id": "PMID:OLD"}) + "\n",
+                encoding="utf-8",
+            )
+            with (
+                mock.patch("extraction.ollama_extractor.check_ollama_available", return_value=True),
+                mock.patch("extraction.ollama_extractor.extract_with_ollama", return_value=mock_outcome) as m_ollama,
+            ):
+                results = run_extraction(
+                    candidates=candidates,
+                    output_jsonl_path=staging,
+                    mode="auto",
+                    ollama_limit=1,
+                    max_total=None,
+                    taxonomy=self.taxonomy,
+                )
+
+            # Exactly 1 Ollama call, ALL 3 candidates extracted (no truncation!), stale hash pruned
+            self.assertEqual(m_ollama.call_count, 1)
+            self.assertEqual(len(results), 3)
+            methods = [r["extraction_method"] for r in results]
+            self.assertEqual(methods.count("ollama_qwen"), 1)
+            self.assertEqual(methods.count("deterministic_clinical_parser"), 2)
+            self.assertNotIn("stale_hash_removed", {r["abstract_hash"] for r in results})
+
+    def test_pubmed_affiliation_country_no_journal_fallback(self) -> None:
+        # US state + ZIP affiliation resolves to USA; missing affiliation does NOT fall back to journal_country
+        self.assertEqual(resolve_country("McLean Hospital, Belmont, MA 02478.").iso3, "USA")
+        self.assertEqual(resolve_country("Department of Psychiatry, Maastricht, Netherlands.").iso3, "NLD")
+
+        pubmed_rows = [
+            {
+                "pmid": "777001",
+                "doi": "10.1000/test.777001",
+                "title": "MBT Randomized Controlled Trial",
+                "abstract": "This randomized controlled trial evaluated Mentalization-Based Treatment for BPD symptom severity.",
+                "publication_year": 2023,
+                "publication_types": ["Randomized Controlled Trial"],
+                "mesh_terms": ["Borderline Personality Disorder"],
+                "affiliations": [],
+                "country_hint": None,
+                "journal_country": "Netherlands",  # Publisher HQ must NOT be attributed as study country
+                "url": "https://pubmed.ncbi.nlm.nih.gov/777001/",
+            }
+        ]
+        unified, _ = unify_and_normalize_records(pubmed_rows, [], [], self.taxonomy)
+        self.assertIsNone(unified[0]["country_iso3"])
+        self.assertIsNone(unified[0]["country"])
+
 
 class TestQualityGate(unittest.TestCase):
     """Tests for quote verification and quarantine routing."""
@@ -324,11 +427,11 @@ class TestQualityGate(unittest.TestCase):
 
     def test_verify_evidence_quote_literal_and_hallucinated(self) -> None:
         abstract = (
-            "In this randomized controlled trial, Dialectical Behavior Therapy significantly "
-            "reduced self-harm episodes and psychiatric hospitalizations at 12-month follow-up."
+            "In this randomized controlled trial, Dialectical Behavior Therapy was superior to TAU "
+            "and significantly reduced self-harm episodes and psychiatric hospitalizations at 12-month follow-up."
         )
         ok_exact, score_exact = verify_evidence_quote(
-            "Dialectical Behavior Therapy significantly reduced self-harm episodes",
+            "Dialectical Behavior Therapy was superior to TAU and significantly reduced self-harm episodes",
             abstract,
         )
         self.assertTrue(ok_exact)
@@ -340,7 +443,53 @@ class TestQualityGate(unittest.TestCase):
             abstract,
         )
         self.assertFalse(ok_hallucinated)
-        self.assertLess(score_hallucinated, 0.85)
+        self.assertLess(score_hallucinated, 0.90)
+
+        # Word-swapped claim inverting treatment vs comparator MUST FAIL (C3)
+        ok_swapped, _ = verify_evidence_quote(
+            "TAU was superior to Dialectical Behavior Therapy",
+            abstract,
+        )
+        self.assertFalse(ok_swapped)
+
+        # Negated claim flipping clinical direction MUST FAIL (C3)
+        ok_negated, _ = verify_evidence_quote(
+            "Dialectical Behavior Therapy did not significantly reduce self-harm episodes",
+            abstract,
+        )
+        self.assertFalse(ok_negated)
+
+    def test_quality_gate_quarantines_swapped_and_negated_quotes(self) -> None:
+        abstract = (
+            "In this RCT, DBT was superior to TAU and significantly reduced self-harm episodes."
+        )
+        swapped = {
+            "study_id": "PMID:SWAP1",
+            "therapy_id": "DBT",
+            "outcome_domain": "self_harm_suicidality",
+            "result_direction": "no_difference",
+            "sample_size": 100,
+            "evidence_quote": "TAU was superior to DBT and significantly reduced self-harm episodes.",
+            "original_abstract": abstract,
+            "extraction_method": "ollama_qwen",
+        }
+        negated = {
+            "study_id": "PMID:NEG1",
+            "therapy_id": "DBT",
+            "outcome_domain": "self_harm_suicidality",
+            "result_direction": "no_difference",
+            "sample_size": 100,
+            "evidence_quote": "DBT was not superior to TAU and did not significantly reduce self-harm episodes.",
+            "original_abstract": abstract,
+            "extraction_method": "ollama_qwen",
+        }
+        verified, quarantined, _ = apply_quality_gate_batch(
+            [swapped, negated], total_candidates=2, taxonomy=self.taxonomy
+        )
+        self.assertEqual(len(verified), 0)
+        self.assertEqual(len(quarantined), 2)
+        for rec in quarantined:
+            self.assertIn("unverified_evidence_quote", rec["dq_failure_reasons"])
 
     def test_quality_gate_quarantines_bad_records(self) -> None:
         good_rec = {
@@ -467,12 +616,36 @@ class TestGoldExportDataContract(unittest.TestCase):
                 "value": 3.68,
             },
             {
+                "iso3": "BRA",
+                "country_name": "Brazil",
+                "who_region": "Americas",
+                "indicator_code": "MH_7",
+                "year": 2017,
+                "value": 2.15,
+            },
+            {
+                "iso3": "BRA",
+                "country_name": "Brazil",
+                "who_region": "Americas",
+                "indicator_code": "MH_8",
+                "year": 2017,
+                "value": 12.40,
+            },
+            {
                 "iso3": "USA",
                 "country_name": "United States of America",
                 "who_region": "Americas",
                 "indicator_code": "MH_6",
                 "year": 2017,
                 "value": 10.54,
+            },
+            {
+                "iso3": "ZZZ",
+                "country_name": "Unknown Territory",
+                "who_region": "Other",
+                "indicator_code": "MH_6",
+                "year": 2017,
+                "value": 1.0,
             },
         ]
 
@@ -493,7 +666,9 @@ class TestGoldExportDataContract(unittest.TestCase):
                 raw_outcomes, total_candidates=len(candidates), taxonomy=taxonomy
             )
             self.assertEqual(len(quarantined), 0)
-            self.assertEqual(len(verified), 3)
+            # Only published studies (PubMed + OpenAlex) enter efficacy extraction;
+            # recruiting ClinicalTrials protocols without results stay tracked in global_clinical_trials.
+            self.assertEqual(len(verified), 2)
 
             payloads = build_gold_payloads(
                 publications=unified,
@@ -537,17 +712,28 @@ class TestGoldExportDataContract(unittest.TestCase):
             self.assertEqual(bench_kpi["doi"], "10.1176/appi.ajp.2011.11101550")
             self.assertEqual(kpis["active_recruiting_trials"], 1)
 
-            # Validate therapy_efficacy schema
+            # Validate therapy_efficacy schema & aligned decisive positive_rate_pct (M5)
             te = json.loads((tmp / "gold_json" / "therapy_efficacy.json").read_text(encoding="utf-8"))
             self.assertIn("therapies", te)
             self.assertIn("outcome_domains", te)
             dbt_entry = next(t for t in te["therapies"] if t["therapy_id"] == "DBT")
             self.assertEqual(dbt_entry["total_studies"], 1)
             self.assertEqual(dbt_entry["rct_count"], 1)
+            self.assertEqual(dbt_entry["positive_rate_pct"], 100.0)
+
+            # Validate global_landscape includes nurses_per_100k (M4) and empty iso2 for unknown ISO3 (M8)
+            landscape = json.loads((tmp / "gold_json" / "global_landscape.json").read_text(encoding="utf-8"))
+            bra = next(c for c in landscape["countries"] if c["iso3"] == "BRA")
+            self.assertEqual(bra["psychiatrists_per_100k"], 3.68)
+            self.assertEqual(bra["nurses_per_100k"], 2.15)
+            self.assertEqual(bra["psychologists_per_100k"], 12.4)
+            self.assertEqual(bra["mental_health_workforce_per_100k"], 18.23)
+            zzz = next(c for c in landscape["countries"] if c["iso3"] == "ZZZ")
+            self.assertEqual(zzz["iso2"], "")
 
             # Validate study_explorer schema & quote_verified=True
             explorer = json.loads((tmp / "gold_json" / "study_explorer.json").read_text(encoding="utf-8"))
-            self.assertEqual(len(explorer["studies"]), 3)
+            self.assertEqual(len(explorer["studies"]), 2)
             for s in explorer["studies"]:
                 self.assertTrue(s["quote_verified"])
                 for key in (
@@ -566,6 +752,88 @@ class TestGoldExportDataContract(unittest.TestCase):
                     "url",
                 ):
                     self.assertIn(key, s)
+
+    def test_positive_rate_pct_aligned_on_decisive_denominator(self) -> None:
+        taxonomy = load_clinical_taxonomy()
+        benchmarks = load_longitudinal_benchmarks()
+        verified = [
+            {
+                "study_id": "PMID:1",
+                "source": "pubmed",
+                "title": "DBT positive",
+                "year": 2023,
+                "country": "Canada",
+                "study_design": "RCT",
+                "therapy_id": "DBT",
+                "comparator": "TAU",
+                "sample_size": 100,
+                "outcome_domain": "self_harm_suicidality",
+                "result_direction": "significant_improvement",
+                "reported_metric": "Significant improvement",
+                "evidence_quote": "DBT significantly reduced self-harm.",
+                "quote_verified": True,
+                "extraction_method": "deterministic_clinical_parser",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/1/",
+                "doi": None,
+                "cited_by_count": 5,
+            },
+            {
+                "study_id": "PMID:2",
+                "source": "pubmed",
+                "title": "DBT null",
+                "year": 2023,
+                "country": "Canada",
+                "study_design": "RCT",
+                "therapy_id": "DBT",
+                "comparator": "TAU",
+                "sample_size": 100,
+                "outcome_domain": "self_harm_suicidality",
+                "result_direction": "no_difference",
+                "reported_metric": "No difference",
+                "evidence_quote": "No significant difference between groups.",
+                "quote_verified": True,
+                "extraction_method": "deterministic_clinical_parser",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/2/",
+                "doi": None,
+                "cited_by_count": 2,
+            },
+            {
+                "study_id": "PMID:3",
+                "source": "pubmed",
+                "title": "DBT inconclusive",
+                "year": 2023,
+                "country": "Canada",
+                "study_design": "RCT",
+                "therapy_id": "DBT",
+                "comparator": "TAU",
+                "sample_size": 100,
+                "outcome_domain": "self_harm_suicidality",
+                "result_direction": "inconclusive",
+                "reported_metric": "Inconclusive",
+                "evidence_quote": "Results were inconclusive for secondary endpoints.",
+                "quote_verified": True,
+                "extraction_method": "deterministic_clinical_parser",
+                "url": "https://pubmed.ncbi.nlm.nih.gov/3/",
+                "doi": None,
+                "cited_by_count": 1,
+            },
+        ]
+        payloads = build_gold_payloads(
+            publications=[],
+            verified_outcomes=verified,
+            clinical_trials=[],
+            who_access=[],
+            dq_metrics={},
+            taxonomy=taxonomy,
+            benchmarks=benchmarks,
+            sources_manifest=[],
+        )
+        # 1 positive / 2 decisive (excluding 1 inconclusive) = 50.0% in BOTH overview_kpis and therapy_efficacy
+        dbt = next(t for t in payloads["therapy_efficacy.json"]["therapies"] if t["therapy_id"] == "DBT")
+        self.assertEqual(dbt["total_studies"], 3)
+        self.assertEqual(dbt["directions"]["inconclusive"], 1)
+        self.assertEqual(dbt["positive_rate_pct"], 50.0)
+        self.assertEqual(payloads["overview_kpis.json"]["positive_evidence_share_pct"], 50.0)
 
 
 if __name__ == "__main__":

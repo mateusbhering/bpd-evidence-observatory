@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import Counter
+import difflib
 import logging
 import re
 from typing import Any
@@ -11,6 +13,10 @@ from ingestion.common import utc_now_iso
 from spark.session import build_spark_session, overwrite_delta, silver_path
 
 logger = logging.getLogger(__name__)
+
+NEGATION_TOKENS: frozenset[str] = frozenset(
+    {"no", "not", "neither", "nor", "without", "never", "failed", "none"}
+)
 
 _PUNCT_NORM_TABLE = str.maketrans(
     {
@@ -39,15 +45,17 @@ def _tokenize(text: str) -> list[str]:
 def verify_evidence_quote(
     evidence_quote: str | None,
     original_abstract: str | None,
-    min_overlap: float = 0.85,
+    min_ratio: float = 0.90,
 ) -> tuple[bool, float]:
     """Verify that ``evidence_quote`` is grounded literally in ``original_abstract``.
 
     Returns:
         ``(quote_verified, similarity_score)`` where ``quote_verified`` is True if:
         1. The normalized quote (>= 15 chars) is an exact substring of the normalized abstract, OR
-        2. At least ``min_overlap`` (default 0.85) of quote tokens match inside a contiguous
-           sliding window of the abstract (preventing scattered-word hallucinations).
+        2. An order-preserving contiguous window of the abstract matches the quote tokens with
+           ``difflib.SequenceMatcher(None, q_tokens, window, autojunk=False).ratio() >= min_ratio``
+           (default 0.90) AND exact negation-token parity (preventing word-swapped or negated
+           hallucinations from passing).
     """
     norm_quote = _normalize_text(evidence_quote)
     norm_abstract = _normalize_text(original_abstract)
@@ -64,25 +72,38 @@ def verify_evidence_quote(
         return False, 0.0
 
     q_len = len(q_tokens)
-    win_size = min(len(a_tokens), q_len + 4)
-    q_counts: dict[str, int] = {}
-    for tok in q_tokens:
-        q_counts[tok] = q_counts.get(tok, 0) + 1
+    q_neg_counts = Counter(tok for tok in q_tokens if tok in NEGATION_TOKENS)
+    q_token_set = set(q_tokens)
 
-    best_overlap = 0.0
-    for start in range(0, max(1, len(a_tokens) - win_size + 1)):
-        window = a_tokens[start : start + win_size]
-        w_counts: dict[str, int] = {}
-        for tok in window:
-            w_counts[tok] = w_counts.get(tok, 0) + 1
-        matched = sum(min(cnt, w_counts.get(tok, 0)) for tok, cnt in q_counts.items())
-        overlap = matched / q_len
-        if overlap > best_overlap:
-            best_overlap = overlap
-            if best_overlap >= 0.99:
-                break
+    # Search contiguous windows around quote length using order-preserving SequenceMatcher
+    win_sizes = sorted(
+        {
+            size
+            for size in (q_len - 2, q_len - 1, q_len, q_len + 1, q_len + 2)
+            if 1 <= size <= len(a_tokens)
+        }
+    )
+    if not win_sizes:
+        win_sizes = [len(a_tokens)]
 
-    return (best_overlap >= min_overlap), round(best_overlap, 4)
+    best_valid_ratio = 0.0
+    for win_size in win_sizes:
+        max_start = len(a_tokens) - win_size + 1
+        for start in range(max_start):
+            window = a_tokens[start : start + win_size]
+            # Fast pre-filter: skip windows that cannot possibly reach min_ratio
+            if len(q_token_set.intersection(window)) / q_len < 0.75:
+                continue
+            w_neg_counts = Counter(tok for tok in window if tok in NEGATION_TOKENS)
+            if w_neg_counts != q_neg_counts:
+                continue
+            ratio = difflib.SequenceMatcher(None, q_tokens, window, autojunk=False).ratio()
+            if ratio > best_valid_ratio:
+                best_valid_ratio = ratio
+                if best_valid_ratio >= 0.99:
+                    return True, round(best_valid_ratio, 4)
+
+    return (best_valid_ratio >= min_ratio), round(best_valid_ratio, 4)
 
 
 def evaluate_quality_gate(
@@ -210,27 +231,31 @@ def run_silver_quality_gate() -> dict[str, Any]:
 
         evaluated_df = (
             raw_df.withColumn("_q", _verify_quote_udf(F.col("evidence_quote"), F.col("original_abstract")))
-            .withColumn("quote_verified", F.col("_q.quote_verified"))
-            .withColumn("quote_match_score", F.col("_q.quote_match_score"))
+            .withColumn("quote_verified", F.coalesce(F.col("_q.quote_verified"), F.lit(False)))
+            .withColumn("quote_match_score", F.coalesce(F.col("_q.quote_match_score"), F.lit(0.0)))
             .drop("_q")
             .withColumn(
                 "dq_failure_reasons",
                 F.array_compact(
                     F.array(
-                        F.when(~F.col("quote_verified"), F.lit("unverified_evidence_quote")),
                         F.when(
-                            ~F.col("therapy_id").isin(valid_therapies),
+                            ~F.coalesce(F.col("quote_verified"), F.lit(False)),
+                            F.lit("unverified_evidence_quote"),
+                        ),
+                        F.when(
+                            F.col("therapy_id").isNull() | ~F.col("therapy_id").isin(valid_therapies),
                             F.concat(F.lit("invalid_therapy_id:"), F.coalesce(F.col("therapy_id"), F.lit("null"))),
                         ),
                         F.when(
-                            ~F.col("outcome_domain").isin(valid_domains),
+                            F.col("outcome_domain").isNull() | ~F.col("outcome_domain").isin(valid_domains),
                             F.concat(
                                 F.lit("invalid_outcome_domain:"),
                                 F.coalesce(F.col("outcome_domain"), F.lit("null")),
                             ),
                         ),
                         F.when(
-                            ~F.col("result_direction").isin(valid_directions),
+                            F.col("result_direction").isNull()
+                            | ~F.col("result_direction").isin(valid_directions),
                             F.concat(
                                 F.lit("invalid_result_direction:"),
                                 F.coalesce(F.col("result_direction"), F.lit("null")),
@@ -246,18 +271,21 @@ def run_silver_quality_gate() -> dict[str, Any]:
             )
             .withColumn("dq_passed", F.size(F.col("dq_failure_reasons")) == 0)
             .withColumn("audited_at", F.current_timestamp())
-        )
+        ).persist()
 
-        verified_df = evaluated_df.filter(F.col("dq_passed"))
-        quarantine_df = evaluated_df.filter(~F.col("dq_passed"))
+        try:
+            verified_df = evaluated_df.filter(F.col("dq_passed"))
+            quarantine_df = evaluated_df.filter(~F.col("dq_passed"))
 
-        verified_count = overwrite_delta(verified_df, silver_path("treatment_outcomes_verified"))
-        quarantined_count = overwrite_delta(quarantine_df, silver_path("treatment_outcomes_quarantine"))
+            verified_count = overwrite_delta(verified_df, silver_path("treatment_outcomes_verified"))
+            quarantined_count = overwrite_delta(quarantine_df, silver_path("treatment_outcomes_quarantine"))
 
-        extracted_total = verified_count + quarantined_count
-        pass_rate = round((verified_count / extracted_total) * 100.0, 1) if extracted_total else 0.0
-        ollama_count = evaluated_df.filter(F.col("extraction_method") == "ollama_qwen").count()
-        deterministic_count = extracted_total - ollama_count
+            extracted_total = verified_count + quarantined_count
+            pass_rate = round((verified_count / extracted_total) * 100.0, 1) if extracted_total else 0.0
+            ollama_count = evaluated_df.filter(F.col("extraction_method") == "ollama_qwen").count()
+            deterministic_count = extracted_total - ollama_count
+        finally:
+            evaluated_df.unpersist()
 
         metrics = {
             "run_timestamp": utc_now_iso(),

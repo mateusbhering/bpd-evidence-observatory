@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import os
 import sys
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -77,9 +77,17 @@ def _task_silver_extract_outcomes(**context: Any) -> dict[str, int]:
 
     conf = (context.get("dag_run").conf if context.get("dag_run") else None) or {}
     mode = str(conf.get("extraction_mode", os.environ.get("BPD_EXTRACTION_MODE", "auto")))
-    limit_raw = conf.get("extraction_limit", os.environ.get("BPD_EXTRACTION_LIMIT", ""))
-    limit = int(limit_raw) if str(limit_raw).strip() else None
-    return run_spark_extraction(mode=mode, limit=limit)
+    ollama_limit_raw = conf.get(
+        "ollama_limit",
+        conf.get(
+            "extraction_limit",
+            os.environ.get("BPD_OLLAMA_LIMIT", os.environ.get("BPD_EXTRACTION_LIMIT", "")),
+        ),
+    )
+    ollama_limit = int(ollama_limit_raw) if str(ollama_limit_raw).strip() else None
+    max_total_raw = conf.get("max_total", os.environ.get("BPD_MAX_TOTAL", ""))
+    max_total = int(max_total_raw) if str(max_total_raw).strip() else None
+    return run_spark_extraction(mode=mode, ollama_limit=ollama_limit, max_total=max_total)
 
 
 def _task_silver_quality_gate(**_: Any) -> dict[str, Any]:
@@ -113,7 +121,7 @@ with DAG(
         "and verified structured outcomes."
     ),
     default_args=DEFAULT_ARGS,
-    start_date=datetime(2026, 1, 1),
+    start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     schedule="@weekly",
     catchup=False,
     max_active_runs=1,

@@ -92,7 +92,8 @@ def _run_ingest(max_trials: int, max_openalex: int, max_pubmed: int) -> None:
 def _run_python_stage(
     stage: str,
     extraction_mode: str,
-    extraction_limit: int | None,
+    ollama_limit: int | None,
+    max_total: int | None,
     checkpoint_interval: int,
 ) -> None:
     """Thin compatibility runner executing the shared Silver/DQ/Gold logic without a JVM."""
@@ -152,7 +153,8 @@ def _run_python_stage(
             candidates=candidates,
             output_jsonl_path=get_silver_dir() / "_staging" / "treatment_outcomes_raw.jsonl",
             mode=extraction_mode,
-            limit=extraction_limit,
+            ollama_limit=ollama_limit,
+            max_total=max_total,
             checkpoint_interval=checkpoint_interval,
         )
 
@@ -198,7 +200,8 @@ def _run_python_stage(
 def _run_spark_stage(
     stage: str,
     extraction_mode: str,
-    extraction_limit: int | None,
+    ollama_limit: int | None,
+    max_total: int | None,
     checkpoint_interval: int,
 ) -> None:
     if stage in {"all", "bronze"}:
@@ -211,7 +214,8 @@ def _run_spark_stage(
         logger.info("=== Stage 4 (PySpark + Delta): Structured Outcome Extraction ===")
         run_spark_extraction(
             mode=extraction_mode,
-            limit=extraction_limit,
+            ollama_limit=ollama_limit,
+            max_total=max_total,
             checkpoint_interval=checkpoint_interval,
         )
     if stage in {"all", "quality_gate"}:
@@ -245,7 +249,20 @@ def main() -> None:
         default="auto",
         help="Extraction backend: auto (Ollama if reachable else deterministic), ollama, or deterministic.",
     )
-    parser.add_argument("--extraction-limit", type=int, default=None)
+    parser.add_argument(
+        "--ollama-limit",
+        "--extraction-limit",
+        dest="ollama_limit",
+        type=int,
+        default=None,
+        help="Cap NEW Ollama LLM calls (remaining candidates continue deterministically in auto mode).",
+    )
+    parser.add_argument(
+        "--max-total",
+        type=int,
+        default=None,
+        help="Optional hard cap on total newly extracted records (default: None = all candidates).",
+    )
     parser.add_argument("--checkpoint-interval", type=int, default=25)
     parser.add_argument("--max-trials", type=int, default=1000)
     parser.add_argument("--max-openalex", type=int, default=1200)
@@ -271,14 +288,16 @@ def main() -> None:
         _run_spark_stage(
             stage=args.stage,
             extraction_mode=args.extraction_mode,
-            extraction_limit=args.extraction_limit,
+            ollama_limit=args.ollama_limit,
+            max_total=args.max_total,
             checkpoint_interval=args.checkpoint_interval,
         )
     else:
         _run_python_stage(
             stage=args.stage,
             extraction_mode=args.extraction_mode,
-            extraction_limit=args.extraction_limit,
+            ollama_limit=args.ollama_limit,
+            max_total=args.max_total,
             checkpoint_interval=args.checkpoint_interval,
         )
 

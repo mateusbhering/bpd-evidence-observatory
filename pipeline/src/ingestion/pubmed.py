@@ -6,6 +6,7 @@ import argparse
 import logging
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any
@@ -136,7 +137,7 @@ def parse_pubmed_xml(xml_text: str, fetched_at: str | None = None) -> list[dict[
                 affiliations.append(aff_text)
 
         journal_country = _elem_text(medline.find(".//MedlineJournalInfo/Country")) or None
-        country_hint = affiliations[0] if affiliations else journal_country
+        country_hint = affiliations[0] if affiliations else None
 
         stable_record: dict[str, Any] = {
             "pmid": pmid,
@@ -147,7 +148,7 @@ def parse_pubmed_xml(xml_text: str, fetched_at: str | None = None) -> list[dict[
             "journal": journal,
             "publication_types": publication_types,
             "mesh_terms": mesh_terms,
-            "affiliations": affiliations[:5],
+            "affiliations": affiliations[:20],
             "country_hint": country_hint,
             "journal_country": journal_country,
             "url": f"https://pubmed.ncbi.nlm.nih.gov/{pmid}/",
@@ -215,8 +216,28 @@ def ingest_pubmed(
                 "id": ",".join(batch),
                 "retmode": "xml",
             }
-            xml_text = client.get_text(PUBMED_EFETCH_URL, params=fetch_params)
-            for article in parse_pubmed_xml(xml_text, fetched_at=fetched_at):
+            parsed_batch: list[dict[str, Any]] = []
+            for attempt in range(3):
+                try:
+                    xml_text = client.get_text(PUBMED_EFETCH_URL, params=fetch_params)
+                    parsed_batch = parse_pubmed_xml(xml_text, fetched_at=fetched_at)
+                    break
+                except (ET.ParseError, Exception) as exc:
+                    if attempt < 2:
+                        logger.warning(
+                            "PubMed efetch/XML parse error for batch %d (attempt %d/3): %s",
+                            idx // batch_size + 1,
+                            attempt + 1,
+                            exc,
+                        )
+                        time.sleep(1.5 * (attempt + 1))
+                    else:
+                        logger.error(
+                            "Skipping PubMed batch %d after 3 failed attempts: %s",
+                            idx // batch_size + 1,
+                            exc,
+                        )
+            for article in parsed_batch:
                 articles_by_pmid[article["pmid"]] = article
 
     ordered = sorted(

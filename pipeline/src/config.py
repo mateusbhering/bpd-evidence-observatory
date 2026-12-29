@@ -196,30 +196,122 @@ for _c in COUNTRIES:
         _BY_NAME[_alias.lower()] = _c
 
 
+_US_STATE_NAMES: frozenset[str] = frozenset(
+    {
+        "alabama", "alaska", "arizona", "arkansas", "california", "colorado", "connecticut",
+        "delaware", "florida", "georgia", "hawaii", "idaho", "illinois", "indiana", "iowa",
+        "kansas", "kentucky", "louisiana", "maine", "maryland", "massachusetts", "michigan",
+        "minnesota", "mississippi", "missouri", "montana", "nebraska", "nevada", "new hampshire",
+        "new jersey", "new mexico", "new york", "north carolina", "north dakota", "ohio",
+        "oklahoma", "oregon", "pennsylvania", "rhode island", "south carolina", "south dakota",
+        "tennessee", "texas", "utah", "vermont", "virginia", "washington", "west virginia",
+        "wisconsin", "wyoming", "district of columbia",
+    }
+)
+
+# Unambiguous 2-letter US postal codes (excludes codes colliding with ISO2 countries like CA/DE/IN/ID/PA/MA/MD/ME/MO/MT/NE/LA/AL/AR/CO/GA/IL/KY/MN/MS/NC/SC/SD/TN/VA)
+_US_ZIP_STATE_RE = re.compile(
+    r"\b(?:AL|AK|AZ|AR|CA|CO|CT|DE|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MD|MA|MI|MN|MS|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|PA|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY|DC)\s+\d{5}(?:-\d{4})?\b"
+)
+_US_SAFE_STATE_ABBR: frozenset[str] = frozenset(
+    {"NY", "TX", "FL", "OH", "WA", "NJ", "MI", "CT", "WI", "OR", "UT", "NV", "NH", "RI", "WV", "WY", "AK", "HI", "IA", "KS", "OK", "VT", "DC"}
+)
+
+_SUBNATIONAL_HINTS: dict[str, str] = {
+    "ontario": "CAN",
+    "quebec": "CAN",
+    "québec": "CAN",
+    "british columbia": "CAN",
+    "alberta": "CAN",
+    "toronto": "CAN",
+    "montreal": "CAN",
+    "vancouver": "CAN",
+    "london": "GBR",
+    "oxford": "GBR",
+    "cambridge": "GBR",
+    "manchester": "GBR",
+    "edinburgh": "GBR",
+    "melbourne": "AUS",
+    "sydney": "AUS",
+    "brisbane": "AUS",
+    "victoria": "AUS",
+    "new south wales": "AUS",
+    "queensland": "AUS",
+    "amsterdam": "NLD",
+    "maastricht": "NLD",
+    "utrecht": "NLD",
+    "rotterdam": "NLD",
+    "heidelberg": "DEU",
+    "berlin": "DEU",
+    "munich": "DEU",
+    "lübeck": "DEU",
+    "lubeck": "DEU",
+    "mannheim": "DEU",
+    "zurich": "CHE",
+    "zürich": "CHE",
+    "basel": "CHE",
+    "geneva": "CHE",
+    "stockholm": "SWE",
+    "copenhagen": "DNK",
+    "oslo": "NOR",
+    "barcelona": "ESP",
+    "madrid": "ESP",
+    "milan": "ITA",
+    "rome": "ITA",
+    "paris": "FRA",
+    "são paulo": "BRA",
+    "sao paulo": "BRA",
+    "rio de janeiro": "BRA",
+    "porto alegre": "BRA",
+}
+
+
 def resolve_country(value: str | None) -> CountryInfo | None:
-    """Resolve an ISO3 code, ISO2 code, or country name/alias to canonical CountryInfo."""
+    """Resolve an ISO3 code, ISO2 code, country name/alias, or PubMed affiliation to CountryInfo."""
     if not value:
         return None
     cleaned = re.sub(r"\s+", " ", value.strip())
     if not cleaned:
         return None
-    upper = cleaned.upper()
+    # Strip trailing email addresses commonly embedded in PubMed affiliations
+    cleaned_no_email = re.sub(r"\b[\w.+-]+@[\w.-]+\.[a-zA-Z]{2,}\b", "", cleaned).strip(" .;:,")
+    if not cleaned_no_email:
+        return None
+
+    upper = cleaned_no_email.upper()
     if len(upper) == 3 and upper in _BY_ISO3:
         return _BY_ISO3[upper]
     if len(upper) == 2 and upper in _BY_ISO2:
         return _BY_ISO2[upper]
-    lower = cleaned.lower().strip(".,;:")
+    lower = cleaned_no_email.lower().strip(".,;:")
     if lower in _BY_NAME:
         return _BY_NAME[lower]
-    # Try matching trailing country name inside a PubMed affiliation string
-    parts = [p.strip(" .;:") for p in re.split(r"[,;]", cleaned) if p.strip()]
+
+    # Parse comma/semicolon-separated segments from right to left (affiliation country is usually last)
+    parts = [p.strip(" .;:") for p in re.split(r"[,;]", cleaned_no_email) if p.strip()]
     for part in reversed(parts):
-        part_low = re.sub(r"\b\d{4,6}\b", "", part.lower()).strip(" .;")
+        # Explicit US state + 5-digit ZIP (e.g. "Belmont, MA 02478" or "Seattle, WA 98195")
+        if _US_ZIP_STATE_RE.search(part):
+            return _BY_ISO3["USA"]
+        part_no_zip = re.sub(r"\b\d{4,6}(?:-\d{4})?\b", "", part).strip(" .;")
+        part_low = part_no_zip.lower()
         if part_low in _BY_NAME:
             return _BY_NAME[part_low]
-        for token in reversed(part_low.split()):
-            if token in _BY_NAME:
-                return _BY_NAME[token]
+        if part_low in _US_STATE_NAMES:
+            return _BY_ISO3["USA"]
+        if part_no_zip.upper() in _US_SAFE_STATE_ABBR:
+            return _BY_ISO3["USA"]
+        if part_low in _SUBNATIONAL_HINTS:
+            return _BY_ISO3[_SUBNATIONAL_HINTS[part_low]]
+        # Multi-word country suffixes inside the trailing segment (e.g., "Electronic address ... USA")
+        tokens = part_low.split()
+        for span in (3, 2, 1):
+            if len(tokens) >= span:
+                tail = " ".join(tokens[-span:])
+                if tail in _BY_NAME:
+                    return _BY_NAME[tail]
+                if tail in _US_STATE_NAMES:
+                    return _BY_ISO3["USA"]
     return None
 
 

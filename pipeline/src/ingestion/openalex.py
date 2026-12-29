@@ -123,19 +123,20 @@ def parse_work(raw_work: dict[str, Any], fetched_at: str | None = None) -> dict[
     return stable_record
 
 
-def _fetch_cursor_query(
+def _fetch_paged_query(
     client: PoliteHttpClient,
     params_base: dict[str, Any],
     limit: int,
     fetched_at: str,
     works_by_id: dict[str, dict[str, Any]],
 ) -> None:
-    cursor = "*"
+    page = 1
     fetched_this_query = 0
     while fetched_this_query < limit:
+        per_page = min(100, limit - fetched_this_query)
         params = dict(params_base)
-        params["cursor"] = cursor
-        params["per-page"] = min(200, limit - fetched_this_query)
+        params["page"] = page
+        params["per-page"] = per_page
         payload = client.get_json(OPENALEX_WORKS_URL, params=params)
         results = payload.get("results") or []
         if not results:
@@ -145,10 +146,9 @@ def _fetch_cursor_query(
             if parsed:
                 works_by_id[parsed["openalex_id"]] = parsed
         fetched_this_query += len(results)
-        next_cursor = (payload.get("meta") or {}).get("next_cursor")
-        if not next_cursor or next_cursor == cursor:
+        if len(results) < per_page:
             break
-        cursor = next_cursor
+        page += 1
 
 
 def ingest_openalex(
@@ -159,7 +159,7 @@ def ingest_openalex(
     target_dir = output_dir or (get_raw_dir() / "openalex")
     output_path = target_dir / "works.jsonl"
     fetched_at = utc_now_iso()
-    mailto = os.environ.get("OPENALEX_MAILTO", "bpd-observatory@example.org")
+    api_key = os.environ.get("OPENALEX_API_KEY", "").strip() or None
 
     works_by_id: dict[str, dict[str, Any]] = {}
     select_fields = (
@@ -171,16 +171,22 @@ def ingest_openalex(
     impact_limit = int(max_works * 0.55)
     recent_limit = max_works - impact_limit
 
-    with PoliteHttpClient(min_interval_seconds=0.2, timeout_seconds=35.0) as client:
+    extra_params: dict[str, Any] = {}
+    if api_key:
+        extra_params["api_key"] = api_key
+
+    with PoliteHttpClient(min_interval_seconds=0.25, timeout_seconds=35.0) as client:
         logger.info("Fetching high-impact BPD works from OpenAlex (limit=%d)", impact_limit)
-        _fetch_cursor_query(
+        _fetch_paged_query(
             client=client,
             params_base={
-                "search": "borderline personality disorder treatment psychotherapy remission",
-                "filter": "has_abstract:true,type:article|review,publication_year:>1994",
+                "filter": (
+                    'title_and_abstract.search:"borderline personality disorder",'
+                    "has_abstract:true,type:article|review,publication_year:>1994"
+                ),
                 "sort": "cited_by_count:desc",
                 "select": select_fields,
-                "mailto": mailto,
+                **extra_params,
             },
             limit=impact_limit,
             fetched_at=fetched_at,
@@ -188,14 +194,16 @@ def ingest_openalex(
         )
 
         logger.info("Fetching recent BPD clinical evidence from OpenAlex (limit=%d)", recent_limit)
-        _fetch_cursor_query(
+        _fetch_paged_query(
             client=client,
             params_base={
-                "search": "borderline personality disorder randomized trial meta-analysis recovery",
-                "filter": "has_abstract:true,type:article|review,publication_year:>2017",
+                "filter": (
+                    'title_and_abstract.search:"borderline personality disorder",'
+                    "has_abstract:true,type:article|review,publication_year:>2017"
+                ),
                 "sort": "publication_year:desc",
                 "select": select_fields,
-                "mailto": mailto,
+                **extra_params,
             },
             limit=recent_limit,
             fetched_at=fetched_at,
