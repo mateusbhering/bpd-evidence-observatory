@@ -79,7 +79,7 @@ export interface TherapyEfficacyItem {
   therapy_id: string;
   name_en: string;
   name_pt: string;
-  category: 'psychotherapy' | 'pharmacotherapy' | 'digital' | string;
+  category: 'psychotherapy' | 'pharmacotherapy' | 'digital' | 'generalist' | string;
   description_en: string;
   description_pt: string;
   total_studies: number;
@@ -128,9 +128,12 @@ export interface CountryLandscapeItem {
   publications_count: number;
   psychiatrists_per_100k: number | null;
   psychologists_per_100k: number | null;
+  nurses_per_100k?: number | null;
   mental_health_workforce_per_100k: number | null;
   who_data_year: number | null;
 }
+
+export type GlobalCountry = CountryLandscapeItem;
 
 export interface RegionSummaryItem {
   region: string;

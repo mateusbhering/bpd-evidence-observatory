@@ -29,14 +29,22 @@ export const EChartBox: React.FC<EChartBoxProps> = ({
     });
     instanceRef.current = chart;
 
+    let rafId: number | null = null;
     const resizeObserver = new ResizeObserver(() => {
-      if (instanceRef.current && !instanceRef.current.isDisposed()) {
-        instanceRef.current.resize();
-      }
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        if (instanceRef.current && !instanceRef.current.isDisposed()) {
+          instanceRef.current.resize();
+        }
+      });
     });
     resizeObserver.observe(el);
 
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       resizeObserver.disconnect();
       chart.dispose();
       instanceRef.current = null;

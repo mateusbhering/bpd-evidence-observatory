@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts';
 import { useLanguage } from '../i18n/LanguageContext';
+import { translateTherapy } from '../i18n/translations';
 import type { DatasetSlice, EvidenceTimelineData } from '../types/data';
 import { formatNumber } from '../utils/formatters';
 import { EChartBox } from './ui/EChartBox';
@@ -13,12 +14,16 @@ interface EvidenceTimelineSectionProps {
 }
 
 const THERAPY_PALETTE = [
-  '#1F6F68',
-  '#68A89D',
-  '#D97742',
-  '#3D6B82',
-  '#8B6F5C',
-  '#C9C3B8',
+  '#1F6F68', // deep sage/teal
+  '#68A89D', // muted teal
+  '#D97742', // warm terracotta
+  '#3D6B82', // slate blue
+  '#8B6F5C', // warm walnut
+  '#A55A4B', // muted clay
+  '#5A7D5E', // botanical olive
+  '#B68B4C', // warm ochre
+  '#6E6A86', // muted slate plum
+  '#C9C3B8', // soft sand
 ];
 
 export const EvidenceTimelineSection: React.FC<EvidenceTimelineSectionProps> = ({ slice }) => {
@@ -102,7 +107,7 @@ export const EvidenceTimelineSection: React.FC<EvidenceTimelineSectionProps> = (
         series: therapyKeys.map((key, idx) => {
           const color = THERAPY_PALETTE[idx % THERAPY_PALETTE.length];
           return {
-            name: key,
+            name: translateTherapy(key, lang),
             type: 'line',
             stack: 'therapies',
             smooth: 0.3,

@@ -1,9 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts';
 import { ChevronDown, ChevronUp, Info } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { translateTherapy } from '../i18n/translations';
 import type { DatasetSlice, TherapyEfficacyData, TherapyEfficacyItem } from '../types/data';
-import { formatNumber, formatPercent } from '../utils/formatters';
+import { escapeHtml, formatNumber, formatPercent } from '../utils/formatters';
 import { EChartBox } from './ui/EChartBox';
 import { EditorialChartCard } from './ui/EditorialChartCard';
 import { SectionHeader } from './ui/SectionHeader';
@@ -36,6 +37,18 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
   const [mode, setMode] = useState<'pct' | 'count'>('pct');
   const [selectedDomain, setSelectedDomain] = useState<string>('all');
   const [showProfiles, setShowProfiles] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 640 : false
+  );
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(max-width: 639px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const data = slice.data;
 
@@ -59,8 +72,13 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
           const inc = therapy.directions?.inconclusive ?? 0;
           const sum = sig + par + noD + inc;
           const total = sum > 0 ? sum : therapy.total_studies;
+          const conclusive = sig + par + noD;
           const positivePct =
-            total > 0 ? ((sig + par) / total) * 100 : therapy.positive_rate_pct ?? 0;
+            typeof therapy.positive_rate_pct === 'number'
+              ? therapy.positive_rate_pct
+              : conclusive > 0
+                ? ((sig + par) / conclusive) * 100
+                : 0;
           return {
             therapy,
             label,
@@ -79,7 +97,8 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
         const noD = dom?.no_difference ?? 0;
         const inc = dom?.inconclusive ?? 0;
         const total = dom?.total ?? sig + par + noD + inc;
-        const positivePct = total > 0 ? ((sig + par) / total) * 100 : 0;
+        const conclusive = sig + par + noD;
+        const positivePct = conclusive > 0 ? ((sig + par) / conclusive) * 100 : 0;
 
         return {
           therapy,
@@ -102,7 +121,9 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
   const chartOption: EChartsCoreOption = useMemo(() => {
     // Reverse for horizontal bar so top row has highest total
     const ordered = [...rows].reverse();
-    const categories = ordered.map((r) => r.label);
+    const categories = ordered.map((r) =>
+      isMobile ? translateTherapy(r.therapy.therapy_id, lang) : r.label
+    );
 
     const makeSeriesData = (
       getter: (r: ComputedTherapyRow) => number
@@ -165,11 +186,11 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
           return `
             <div style="min-width: 240px;">
               <div style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 14px; color: #1C2526; margin-bottom: 4px;">
-                ${row.label}
+                ${escapeHtml(row.label)}
               </div>
               <div style="font-size: 11px; color: #556266; margin-bottom: 8px;">
-                ${formatNumber(row.total, lang)} ${t.treatments.stats.studies} ·
-                <strong style="color: #1F6F68;">${formatPercent(row.positivePct, lang, 1)}</strong> ${t.treatments.stats.positiveRate}
+                ${escapeHtml(formatNumber(row.total, lang))} ${escapeHtml(t.treatments.stats.studies)} ·
+                <strong style="color: #1F6F68;">${escapeHtml(formatPercent(row.positivePct, lang, 1))}</strong> ${escapeHtml(t.treatments.stats.positiveRate)}
               </div>
               <div style="border-top: 1px solid #E5E0D8; padding-top: 6px; display: flex; flex-direction: column; gap: 4px;">
                 ${items
@@ -178,19 +199,19 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px;">
                     <span style="display: inline-flex; align-items: center; gap: 6px; color: #556266;">
                       <span style="width: 9px; height: 9px; border-radius: 2px; background: ${it.color}; display: inline-block;"></span>
-                      ${it.name}
+                      ${escapeHtml(it.name)}
                     </span>
                     <span style="font-family: 'JetBrains Mono', monospace; font-weight: 600; color: #1C2526;">
-                      ${formatNumber(it.val, lang)} <span style="font-weight: 400; color: #556266;">(${pct(it.val)})</span>
+                      ${escapeHtml(formatNumber(it.val, lang))} <span style="font-weight: 400; color: #556266;">(${escapeHtml(pct(it.val))})</span>
                     </span>
                   </div>`
                   )
                   .join('')}
               </div>
               <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #E5E0D8; font-size: 11px; color: #556266;">
-                ${formatNumber(row.therapy.rct_count, lang)} ${t.treatments.stats.rcts} ·
-                ${formatNumber(row.therapy.meta_analysis_count, lang)} ${t.treatments.stats.metaAnalyses} ·
-                ${formatNumber(row.therapy.clinical_trials_count, lang)} ${t.treatments.stats.trials}
+                ${escapeHtml(formatNumber(row.therapy.rct_count, lang))} ${escapeHtml(t.treatments.stats.rcts)} ·
+                ${escapeHtml(formatNumber(row.therapy.meta_analysis_count, lang))} ${escapeHtml(t.treatments.stats.metaAnalyses)} ·
+                ${escapeHtml(formatNumber(row.therapy.clinical_trials_count, lang))} ${escapeHtml(t.treatments.stats.trials)}
               </div>
             </div>
           `;
@@ -237,9 +258,9 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
         axisLabel: {
           color: '#1C2526',
           fontFamily: '"Plus Jakarta Sans", sans-serif',
-          fontSize: 12.5,
+          fontSize: isMobile ? 11.5 : 12.5,
           fontWeight: 500,
-          width: 210,
+          width: isMobile ? 112 : 210,
           overflow: 'truncate',
         },
       },
@@ -301,7 +322,7 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
         },
       ],
     };
-  }, [rows, mode, lang, t]);
+  }, [rows, mode, lang, t, isMobile]);
 
   const activeBadge =
     selectedDomain === 'all'
@@ -435,7 +456,9 @@ export const TherapyEfficacySection: React.FC<TherapyEfficacySectionProps> = ({ 
                       ? t.treatments.categoryLabels.pharmacotherapy
                       : therapy.category === 'digital'
                         ? t.treatments.categoryLabels.digital
-                        : t.treatments.categoryLabels.psychotherapy;
+                        : therapy.category === 'generalist'
+                          ? t.treatments.categoryLabels.generalist
+                          : t.treatments.categoryLabels.psychotherapy;
 
                   return (
                     <div

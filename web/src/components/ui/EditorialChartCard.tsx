@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Download, Loader2, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { exportCardToPng } from '../../utils/exportPng';
@@ -30,7 +30,26 @@ export const EditorialChartCard: React.FC<EditorialChartCardProps> = ({
 }) => {
   const { t } = useLanguage();
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const timerRef = useRef<number | null>(null);
   const [exportState, setExportState] = useState<'idle' | 'exporting' | 'done' | 'error'>('idle');
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleReset = (delayMs: number) => {
+    if (timerRef.current !== null) {
+      window.clearTimeout(timerRef.current);
+    }
+    timerRef.current = window.setTimeout(() => {
+      timerRef.current = null;
+      setExportState('idle');
+    }, delayMs);
+  };
 
   const handleExport = async () => {
     if (!cardRef.current || exportState === 'exporting') return;
@@ -38,15 +57,14 @@ export const EditorialChartCard: React.FC<EditorialChartCardProps> = ({
     try {
       await exportCardToPng(cardRef.current, {
         filename: exportFilename,
-        pixelRatio: 3,
         backgroundColor: '#FAF8F5',
       });
       setExportState('done');
-      window.setTimeout(() => setExportState('idle'), 2200);
+      scheduleReset(2200);
     } catch (err) {
       console.error('PNG export failed:', err);
       setExportState('error');
-      window.setTimeout(() => setExportState('idle'), 2800);
+      scheduleReset(2800);
     }
   };
 

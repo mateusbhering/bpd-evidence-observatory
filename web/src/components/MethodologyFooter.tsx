@@ -5,10 +5,11 @@ import {
   HeartPulse,
   Layers,
   ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { DatasetSlice, MetadataData } from '../types/data';
-import { formatDateTime, formatNumber, formatPercent } from '../utils/formatters';
+import { formatDateTime, formatNumber, formatPercent, safeExternalUrl } from '../utils/formatters';
 import { SectionHeader } from './ui/SectionHeader';
 import { StateCard } from './ui/StateCard';
 
@@ -95,30 +96,37 @@ export const MethodologyFooter: React.FC<MethodologyFooterProps> = ({ slice }) =
               </div>
 
               <ul className="mt-5 space-y-3">
-                {meta.sources.map((src) => (
-                  <li
-                    key={src.id}
-                    className="rounded-xl border border-[#E5E0D8]/90 bg-[#FAF8F5] px-3.5 py-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <a
-                        href={src.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm font-semibold text-[#1C2526] transition-colors hover:text-[#1F6F68]"
-                      >
-                        <span>{src.name}</span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-[#1F6F68]" />
-                      </a>
-                      <span className="shrink-0 rounded-md bg-[#E7F2F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1F6F68]">
-                        {formatNumber(src.records_ingested, lang)}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-mono text-[10.5px] text-[#556266]">
-                      {formatNumber(src.records_ingested, lang)} {t.methodology.recordsIngested}
-                    </p>
-                  </li>
-                ))}
+                {meta.sources.map((src) => {
+                  const safeUrl = safeExternalUrl(src.url);
+                  return (
+                    <li
+                      key={src.id}
+                      className="rounded-xl border border-[#E5E0D8]/90 bg-[#FAF8F5] px-3.5 py-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        {safeUrl ? (
+                          <a
+                            href={safeUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-sm font-semibold text-[#1C2526] transition-colors hover:text-[#1F6F68]"
+                          >
+                            <span>{src.name}</span>
+                            <ArrowUpRight className="h-3.5 w-3.5 text-[#1F6F68]" />
+                          </a>
+                        ) : (
+                          <span className="text-sm font-semibold text-[#1C2526]">{src.name}</span>
+                        )}
+                        <span className="shrink-0 rounded-md bg-[#E7F2F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#1F6F68]">
+                          {formatNumber(src.records_ingested, lang)}
+                        </span>
+                      </div>
+                      <p className="mt-1 font-mono text-[10.5px] text-[#556266]">
+                        {formatNumber(src.records_ingested, lang)} {t.methodology.recordsIngested}
+                      </p>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
 
@@ -231,16 +239,27 @@ export const MethodologyFooter: React.FC<MethodologyFooterProps> = ({ slice }) =
           </div>
         </div>
 
+        {/* Dignified AI-Agent Engineering & Literature Review Transparency Note */}
+        <div className="mt-5 flex gap-4 rounded-2xl border border-[#E5E0D8] bg-[#FAF8F5] p-5 sm:p-6">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E7F2F0] text-[#1F6F68]">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <h4 className="font-serif text-base font-semibold text-[#1C2526]">
+              {t.methodology.aiNoteTitle}
+            </h4>
+            <p className="mt-1 text-xs leading-relaxed text-[#556266] sm:text-sm">
+              {t.methodology.aiNoteBody}
+            </p>
+          </div>
+        </div>
+
         {/* Minimal Editorial Colophon */}
         <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-[#E5E0D8] pt-6 text-xs text-[#556266] sm:flex-row">
           <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#1F6F68]">
             {t.brand.badge}
           </span>
-          <span>
-            {lang === 'pt'
-              ? 'Ciência aberta, dados auditados e comunicação em saúde mental baseada em evidências.'
-              : 'Open science, audited records, and evidence-based mental health communication.'}
-          </span>
+          <span>{t.methodology.colophonTagline}</span>
         </div>
       </div>
     </footer>

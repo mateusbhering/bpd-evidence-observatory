@@ -16,7 +16,13 @@ export async function exportCardToPng(
   element: HTMLElement,
   options: ExportPngOptions
 ): Promise<void> {
-  const { filename, pixelRatio = 3, backgroundColor = '#FAF8F5' } = options;
+  const defaultRatio =
+    typeof window !== 'undefined' && window.innerWidth < 640 ? 2 : 3;
+  const {
+    filename,
+    pixelRatio = defaultRatio,
+    backgroundColor = '#FAF8F5',
+  } = options;
 
   // Wait for fonts to finish loading so Fraunces & Plus Jakarta Sans render crisply
   if (document.fonts && document.fonts.ready) {
@@ -33,7 +39,7 @@ export async function exportCardToPng(
   const renderOptions = {
     pixelRatio,
     backgroundColor,
-    cacheBust: true,
+    cacheBust: false,
     filter,
     style: {
       boxShadow: 'none',

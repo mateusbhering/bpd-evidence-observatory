@@ -11,6 +11,7 @@ export const Navbar: React.FC = () => {
     { href: '#global', label: t.nav.global },
     { href: '#remission', label: t.nav.remission },
     { href: '#explorer', label: t.nav.explorer },
+    { href: '#methodology', label: t.nav.methodology },
   ];
 
   return (
@@ -19,7 +20,7 @@ export const Navbar: React.FC = () => {
         {/* Editorial Brand Badge */}
         <a
           href="#overview"
-          className="group flex items-center gap-2.5 text-left focus:outline-none"
+          className="group flex items-center gap-2.5 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1F6F68]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAF8F5]"
         >
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#1F6F68] shadow-sm transition-transform group-hover:scale-[1.03]">
             <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none" aria-hidden="true">
@@ -45,14 +46,14 @@ export const Navbar: React.FC = () => {
 
         {/* Smooth Anchor Links */}
         <nav
-          aria-label="Primary"
-          className="hidden items-center gap-1 lg:flex"
+          aria-label={t.nav.primaryAria}
+          className="hidden items-center gap-0.5 lg:flex"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="rounded-lg px-3 py-1.5 text-[13px] font-medium text-[#556266] transition-colors hover:bg-[#F2EFE9] hover:text-[#1C2526]"
+              className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#556266] transition-colors hover:bg-[#F2EFE9] hover:text-[#1C2526]"
             >
               {link.label}
             </a>
@@ -62,7 +63,7 @@ export const Navbar: React.FC = () => {
         {/* PT | EN Language Switcher */}
         <div
           role="group"
-          aria-label="Language switcher"
+          aria-label={t.nav.languageAria}
           className="inline-flex shrink-0 items-center rounded-lg border border-[#E5E0D8] bg-[#F2EFE9] p-0.5 font-mono text-xs"
         >
           <button
@@ -94,7 +95,7 @@ export const Navbar: React.FC = () => {
 
       {/* Compact scrollable anchor ribbon on mobile/tablet */}
       <nav
-        aria-label="Mobile sections"
+        aria-label={t.nav.mobileAria}
         className="no-scrollbar flex items-center gap-1 overflow-x-auto border-t border-[#E5E0D8]/70 px-4 py-2 lg:hidden"
       >
         {navLinks.map((link) => (

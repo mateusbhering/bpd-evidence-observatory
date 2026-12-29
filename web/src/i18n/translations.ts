@@ -15,6 +15,9 @@ export interface TranslationDictionary {
     remission: string;
     explorer: string;
     methodology: string;
+    primaryAria: string;
+    mobileAria: string;
+    languageAria: string;
   };
   exportBtn: {
     idle: string;
@@ -43,6 +46,7 @@ export interface TranslationDictionary {
       positiveSub: string;
       remissionLabel: string;
       remissionSubPrefix: string;
+      yearShortUnit: string;
     };
     hopefulNote: string;
   };
@@ -80,6 +84,7 @@ export interface TranslationDictionary {
       psychotherapy: string;
       pharmacotherapy: string;
       digital: string;
+      generalist: string;
     };
   };
   timeline: {
@@ -116,6 +121,8 @@ export interface TranslationDictionary {
     metricRecruiting: string;
     metricPublications: string;
     recruitingTag: string;
+    trialsShort: string;
+    pubsShort: string;
     regionsHeading: string;
     countriesWithTrialsLabel: string;
     rankingSource: string;
@@ -132,6 +139,7 @@ export interface TranslationDictionary {
       publications: string;
       psychiatrists: string;
       psychologists: string;
+      nurses: string;
       workforce: string;
       whoYear: string;
       per100k: string;
@@ -213,10 +221,14 @@ export interface TranslationDictionary {
     disclaimerTitle: string;
     disclaimerBody: string;
     crisisSupport: string;
+    aiNoteTitle: string;
+    aiNoteBody: string;
+    colophonTagline: string;
   };
   regions: Record<string, string>;
   designs: Record<string, string>;
   domains: Record<string, string>;
+  therapies: Record<string, string>;
 }
 
 export const translations: Record<Language, TranslationDictionary> = {
@@ -235,6 +247,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       remission: 'Remissão',
       explorer: 'Estudos',
       methodology: 'Metodologia',
+      primaryAria: 'Navegação principal',
+      mobileAria: 'Seções da página',
+      languageAria: 'Alternar idioma',
     },
     exportBtn: {
       idle: 'Baixar PNG',
@@ -260,11 +275,12 @@ export const translations: Record<Language, TranslationDictionary> = {
         publicationsLabel: 'Estudos Analisados',
         publicationsSub: 'estudos clínicos de alta evidência auditados',
         trialsLabel: 'Ensaios Clínicos Globais',
-        trialsSub: 'recrutando agora em {countries} países',
+        trialsSub: 'recrutando agora · pesquisa em {countries} países',
         positiveLabel: 'Evidência de Melhora',
-        positiveSub: 'entre {therapies} modalidades avaliadas',
+        positiveSub: 'em estudos conclusivos auditados ({therapies} modalidades)',
         remissionLabel: 'Remissão em 10 Anos',
         remissionSubPrefix: 'Marco longitudinal:',
+        yearShortUnit: 'a',
       },
       hopefulNote:
         'Todos os números abaixo provêm de publicações indexadas (PubMed, OpenAlex, ClinicalTrials.gov e OMS), com verificação automatizada de citações literais.',
@@ -306,6 +322,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         psychotherapy: 'Psicoterapia',
         pharmacotherapy: 'Farmacoterapia (Adjuvante)',
         digital: 'Digital & Híbrida',
+        generalist: 'Manejo Generalista',
       },
     },
     timeline: {
@@ -346,13 +363,15 @@ export const translations: Record<Language, TranslationDictionary> = {
       metricRecruiting: 'Recrutando Agora',
       metricPublications: 'Publicações',
       recruitingTag: 'recrutando',
+      trialsShort: 'ensaios',
+      pubsShort: 'pub.',
       regionsHeading: 'Distribuição por região',
       countriesWithTrialsLabel: 'países com ensaios clínicos registrados',
       rankingSource: 'ClinicalTrials.gov API v2 & OpenAlex · Dados consolidados por país',
       scatterEyebrow: 'FIGURA 03B · LACUNA GLOBAL DE ACESSO',
       scatterTitle: 'Força de trabalho em saúde mental (OMS) vs. pesquisa clínica em TPB',
       scatterSubtitle:
-        'Cada bolha representa um país. O eixo horizontal mede psiquiatras e psicólogos por 100 mil habitantes; o tamanho reflete o volume de publicações.',
+        'Cada bolha representa um país. O eixo horizontal mede psiquiatras, psicólogos e enfermeiros de saúde mental por 100 mil habitantes; o tamanho reflete o volume de publicações.',
       scatterXAxis: 'Profissionais de saúde mental por 100 mil hab. (OMS)',
       scatterYTrials: 'Ensaios clínicos em TPB',
       scatterYPublications: 'Publicações sobre TPB',
@@ -363,12 +382,13 @@ export const translations: Record<Language, TranslationDictionary> = {
         publications: 'Publicações',
         psychiatrists: 'Psiquiatras',
         psychologists: 'Psicólogos',
+        nurses: 'Enfermeiros de saúde mental',
         workforce: 'Força de trabalho total',
         whoYear: 'Referência OMS',
         per100k: '/ 100 mil hab.',
       },
       scatterSource:
-        'OMS (Global Health Observatory — psiquiatras e psicólogos / 100k hab.) cruzado com ClinicalTrials.gov & OpenAlex',
+        'OMS (Global Health Observatory — psiquiatras, psicólogos e enfermeiros de saúde mental / 100k hab.) cruzado com ClinicalTrials.gov & OpenAlex',
       accessGapTitle: 'O desafio da escala e do acesso',
       accessGapBody:
         'Enquanto países com mais de 40 profissionais de saúde mental por 100 mil habitantes lideram ensaios de terapias intensivas, grandes regiões da América Latina, África e Ásia ainda têm escassez de especialistas. Modelos escaláveis como Manejo Psiquiátrico Geral (GPM), STEPPS e terapias digitais/híbridas surgem como pontes essenciais para democratizar o cuidado.',
@@ -387,7 +407,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       distinctionTitle: 'Entendendo dois conceitos essenciais na recuperação',
       symptomaticTitle: 'Remissão Sintomática',
       symptomaticBody:
-        'Deixar de preencher critérios diagnósticos do TPB de forma sustentada (≥ 2 anos). Nos dados do MSAD, alcançada por cerca de 85% em 10 anos e por mais de 90% em acompanhamentos mais longos, com baixas taxas de recaída.',
+        'Deixar de preencher critérios diagnósticos do TPB de forma sustentada (≥ 2 anos). Nos dados do MSAD (Zanarini et al.), alcançada por 93% em 10 anos (e 99% em 16 anos), com baixas taxas de recaída; na coorte independente CLPS (Gunderson et al., 2011), 85% atingiram remissão em 10 anos.',
       functionalTitle: 'Recuperação Psicossocial Plena',
       functionalBody:
         'Combina remissão sintomática com boa autonomia vocacional e relações interpessoais satisfatórias. É mais gradual que a remissão de sintomas, reforçando a importância de acesso precoce à psicoterapia e reabilitação psicossocial.',
@@ -453,6 +473,11 @@ export const translations: Record<Language, TranslationDictionary> = {
         'Este observatório tem finalidade estritamente educacional e de divulgação científica. Ele sintetiza evidências publicadas em periódicos revisados por pares e registros públicos de ensaios clínicos, mas não constitui diagnóstico, prescrição ou substituto para avaliação individualizada por psicólogos e psiquiatras qualificados.',
       crisisSupport:
         'Se você ou alguém próximo estiver passando por uma crise emocional intensa, procure apoio imediatamente: no Brasil, ligue 188 (CVV — Centro de Valorização da Vida, gratuito e 24h) ou acesse cvv.org.br; nos EUA/Canadá, ligue ou envie SMS para 988; em outros países, procure os serviços locais de emergência ou findahelpline.com.',
+      aiNoteTitle: 'Engenharia e curadoria assistidas por agentes de IA',
+      aiNoteBody:
+        'Este observatório foi construído com agentes orquestrados de engenharia de dados, desenvolvimento web e revisão de literatura médica. Todas as extrações automatizadas passam por verificação determinística de citações literais contra os resumos originais e revisão dos marcos longitudinais peer-reviewed.',
+      colophonTagline:
+        'Ciência aberta, dados auditados e comunicação em saúde mental baseada em evidências.',
     },
     regions: {
       Europe: 'Europa',
@@ -491,6 +516,18 @@ export const translations: Record<Language, TranslationDictionary> = {
       hospitalization_crisis: 'Internações e Crises',
       general_functioning: 'Funcionamento Global',
     },
+    therapies: {
+      DBT: 'DBT',
+      MBT: 'MBT',
+      'Schema Therapy': 'Terapia do Esquema',
+      TFP: 'TFP',
+      GPM: 'GPM',
+      STEPPS: 'STEPPS',
+      'CBT & ACT': 'TCC & ACT',
+      'Digital & Blended': 'Digital & Híbrido',
+      Pharmacotherapy: 'Farmacoterapia',
+      Other: 'Outras',
+    },
   },
   en: {
     brand: {
@@ -507,6 +544,9 @@ export const translations: Record<Language, TranslationDictionary> = {
       remission: 'Remission',
       explorer: 'Studies',
       methodology: 'Methodology',
+      primaryAria: 'Primary navigation',
+      mobileAria: 'Page sections',
+      languageAria: 'Switch language',
     },
     exportBtn: {
       idle: 'Download PNG',
@@ -532,11 +572,12 @@ export const translations: Record<Language, TranslationDictionary> = {
         publicationsLabel: 'Studies Analyzed',
         publicationsSub: 'high-evidence clinical studies audited',
         trialsLabel: 'Global Clinical Trials',
-        trialsSub: 'actively recruiting across {countries} countries',
+        trialsSub: 'recruiting now · research across {countries} countries',
         positiveLabel: 'Improvement Evidence',
-        positiveSub: 'across {therapies} evaluated modalities',
+        positiveSub: 'across conclusive audited studies ({therapies} modalities)',
         remissionLabel: '10-Year Remission',
         remissionSubPrefix: 'Longitudinal benchmark:',
+        yearShortUnit: 'y',
       },
       hopefulNote:
         'Every figure below is grounded in indexed scientific records (PubMed, OpenAlex, ClinicalTrials.gov, and WHO) with automated literal-quote verification.',
@@ -578,6 +619,7 @@ export const translations: Record<Language, TranslationDictionary> = {
         psychotherapy: 'Psychotherapy',
         pharmacotherapy: 'Pharmacotherapy (Adjunctive)',
         digital: 'Digital & Blended',
+        generalist: 'Generalist Management',
       },
     },
     timeline: {
@@ -618,13 +660,15 @@ export const translations: Record<Language, TranslationDictionary> = {
       metricRecruiting: 'Actively Recruiting',
       metricPublications: 'Publications',
       recruitingTag: 'recruiting',
+      trialsShort: 'trials',
+      pubsShort: 'pub.',
       regionsHeading: 'Regional distribution',
       countriesWithTrialsLabel: 'countries with registered clinical trials',
       rankingSource: 'ClinicalTrials.gov API v2 & OpenAlex · Country-level aggregation',
       scatterEyebrow: 'FIGURE 03B · GLOBAL ACCESS GAP',
       scatterTitle: 'WHO mental health workforce vs. BPD clinical research',
       scatterSubtitle:
-        'Each bubble represents a country. The horizontal axis shows psychiatrists and psychologists per 100k population; bubble size reflects publication volume.',
+        'Each bubble represents a country. The horizontal axis shows psychiatrists, psychologists, and mental health nurses per 100k population; bubble size reflects publication volume.',
       scatterXAxis: 'Mental health workforce per 100k population (WHO)',
       scatterYTrials: 'BPD clinical trials',
       scatterYPublications: 'BPD publications',
@@ -635,12 +679,13 @@ export const translations: Record<Language, TranslationDictionary> = {
         publications: 'Publications',
         psychiatrists: 'Psychiatrists',
         psychologists: 'Psychologists',
+        nurses: 'Mental health nurses',
         workforce: 'Total workforce',
         whoYear: 'WHO data year',
         per100k: '/ 100k pop.',
       },
       scatterSource:
-        'WHO Global Health Observatory (psychiatrists & psychologists per 100k) joined with ClinicalTrials.gov & OpenAlex',
+        'WHO Global Health Observatory (psychiatrists, psychologists, and mental health nurses per 100k) joined with ClinicalTrials.gov & OpenAlex',
       accessGapTitle: 'Closing the scale and access gap',
       accessGapBody:
         'While nations with over 40 mental health professionals per 100,000 people lead intensive psychotherapy trials, vast regions across Latin America, Africa, and Asia face severe workforce shortages. Scalable, evidence-based models such as General Psychiatric Management (GPM), STEPPS, and digital/blended interventions offer promising bridges to broader care.',
@@ -659,7 +704,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       distinctionTitle: 'Understanding two distinct recovery milestones',
       symptomaticTitle: 'Symptomatic Remission',
       symptomaticBody:
-        'Sustained freedom from meeting BPD diagnostic criteria (for ≥ 2 years). In MSAD data, roughly 85% reach remission by 10 years and over 90% in longer follow-up, with relatively low relapse rates.',
+        'Sustained freedom from meeting BPD diagnostic criteria (for ≥ 2 years). In MSAD data (Zanarini et al.), 93% achieved remission by 10 years (and 99% by 16 years) with low relapse rates; in the independent 10-year CLPS cohort (Gunderson et al., 2011), 85% reached remission.',
       functionalTitle: 'Full Psychosocial Recovery',
       functionalBody:
         'Combines sustained symptomatic remission with stable vocational engagement and fulfilling interpersonal relationships. Because it develops more gradually than symptom relief, early access to structured therapy and social support matters deeply.',
@@ -725,6 +770,11 @@ export const translations: Record<Language, TranslationDictionary> = {
         'This observatory is strictly for educational and science-communication purposes. It synthesizes peer-reviewed literature and public clinical trial registries, and does not constitute medical advice, diagnosis, or a substitute for individualized care from qualified mental health professionals.',
       crisisSupport:
         'If you or someone you know is in acute emotional distress, please reach out for immediate support: in the US & Canada call or text 988; in Brazil call 188 (CVV, free & 24/7); worldwide, find confidential local crisis lines at findahelpline.com.',
+      aiNoteTitle: 'Orchestrated AI engineering & literature review',
+      aiNoteBody:
+        'This observatory was engineered using orchestrated AI software, data engineering, and medical literature review agents. Automated extractions pass through deterministic literal-quote verification against original abstracts alongside peer-reviewed longitudinal benchmarks.',
+      colophonTagline:
+        'Open science, audited records, and evidence-based mental health communication.',
     },
     regions: {
       Europe: 'Europe',
@@ -763,6 +813,18 @@ export const translations: Record<Language, TranslationDictionary> = {
       hospitalization_crisis: 'Hospitalization & Crisis',
       general_functioning: 'General Functioning',
     },
+    therapies: {
+      DBT: 'DBT',
+      MBT: 'MBT',
+      'Schema Therapy': 'Schema Therapy',
+      TFP: 'TFP',
+      GPM: 'GPM',
+      STEPPS: 'STEPPS',
+      'CBT & ACT': 'CBT & ACT',
+      'Digital & Blended': 'Digital & Blended',
+      Pharmacotherapy: 'Pharmacotherapy',
+      Other: 'Other',
+    },
   },
 };
 
@@ -776,4 +838,8 @@ export function translateDesign(design: string, lang: Language): string {
 
 export function translateDomain(domainId: string, lang: Language): string {
   return translations[lang].domains[domainId] || domainId.replace(/_/g, ' ');
+}
+
+export function translateTherapy(therapyId: string, lang: Language): string {
+  return translations[lang].therapies[therapyId] || therapyId;
 }

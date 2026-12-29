@@ -3,7 +3,7 @@ import type { EChartsCoreOption } from 'echarts';
 import { ArrowUpRight, BookMarked, CheckCircle2, Compass } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import type { DatasetSlice, LongitudinalBenchmarksData } from '../types/data';
-import { buildDoiUrl, formatNumber, formatPercent } from '../utils/formatters';
+import { buildDoiUrl, escapeHtml, formatNumber, formatPercent } from '../utils/formatters';
 import { EChartBox } from './ui/EChartBox';
 import { EditorialChartCard } from './ui/EditorialChartCard';
 import { SectionHeader } from './ui/SectionHeader';
@@ -54,17 +54,17 @@ export const LongitudinalRemissionSection: React.FC<LongitudinalRemissionSection
           return `
             <div style="max-width: 280px; white-space: normal;">
               <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #1F6F68; text-transform: uppercase;">
-                ${pt.years_followup} ${t.remission.yearsUnit}
+                ${escapeHtml(String(pt.years_followup))} ${escapeHtml(t.remission.yearsUnit)}
               </div>
               <div style="font-family: 'Fraunces', serif; font-size: 22px; font-weight: 600; color: #1C2526; margin: 2px 0;">
-                ${formatPercent(pt.remission_pct, lang, 1)}
+                ${escapeHtml(formatPercent(pt.remission_pct, lang, 1))}
               </div>
               <div style="font-size: 12px; color: #556266; line-height: 1.45;">
-                ${note}
+                ${escapeHtml(note)}
               </div>
               <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid #E5E0D8; font-size: 11px; color: #556266;">
-                <strong style="color:#1C2526;">${pt.cohort}</strong><br/>
-                ${pt.citation}
+                <strong style="color:#1C2526;">${escapeHtml(pt.cohort)}</strong><br/>
+                ${escapeHtml(pt.citation)}
               </div>
             </div>
           `;

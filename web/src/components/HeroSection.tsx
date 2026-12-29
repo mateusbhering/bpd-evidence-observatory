@@ -155,8 +155,18 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ kpisSlice, metadataSli
                       )}
                     </p>
                     <span className="font-mono text-[11px] text-[#556266]">
-                      2y: {formatPercent(kpis.longitudinal_remission_benchmark.two_year_remission_pct, lang, 0)} · 6y:{' '}
-                      {formatPercent(kpis.longitudinal_remission_benchmark.six_year_remission_pct, lang, 0)}
+                      2{t.hero.kpis.yearShortUnit}:{' '}
+                      {formatPercent(
+                        kpis.longitudinal_remission_benchmark.two_year_remission_pct,
+                        lang,
+                        0
+                      )}{' '}
+                      · 6{t.hero.kpis.yearShortUnit}:{' '}
+                      {formatPercent(
+                        kpis.longitudinal_remission_benchmark.six_year_remission_pct,
+                        lang,
+                        0
+                      )}
                     </span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[#556266]">

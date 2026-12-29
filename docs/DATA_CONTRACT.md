@@ -161,7 +161,8 @@ Country-level clinical trials, research publications, and WHO mental health work
       "publications_count": 1420,
       "psychiatrists_per_100k": 10.54,
       "psychologists_per_100k": 29.86,
-      "mental_health_workforce_per_100k": 40.4,
+      "nurses_per_100k": 4.28,
+      "mental_health_workforce_per_100k": 44.68,
       "who_data_year": 2017
     }
   ],
@@ -187,7 +188,7 @@ Curated, peer-reviewed landmark longitudinal cohorts and Cochrane/JAMA meta-anal
       "remission_pct": 34.5,
       "cohort": "McLean Study of Adult Development (MSAD)",
       "citation": "Zanarini et al., Am J Psychiatry, 2003/2012",
-      "doi": "10.1176/appi.ajp.2012.11101550",
+      "doi": "10.1176/appi.ajp.2011.11101550",
       "note_en": "Symptomatic remission sustained for at least 2 years.",
       "note_pt": "Remissão sintomática sustentada por pelo menos 2 anos."
     }

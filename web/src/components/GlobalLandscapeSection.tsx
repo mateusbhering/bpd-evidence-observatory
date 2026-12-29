@@ -4,7 +4,7 @@ import { Globe2 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateRegion } from '../i18n/translations';
 import type { CountryLandscapeItem, DatasetSlice, GlobalLandscapeData } from '../types/data';
-import { formatNumber } from '../utils/formatters';
+import { escapeHtml, formatNumber } from '../utils/formatters';
 import { EChartBox } from './ui/EChartBox';
 import { EditorialChartCard } from './ui/EditorialChartCard';
 import { SectionHeader } from './ui/SectionHeader';
@@ -148,22 +148,22 @@ export const GlobalLandscapeSection: React.FC<GlobalLandscapeSectionProps> = ({ 
           return `
             <div style="min-width: 210px;">
               <div style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 14px; color: #1C2526;">
-                ${countryName}
+                ${escapeHtml(countryName)}
               </div>
               <div style="font-size: 11px; color: #556266; margin-bottom: 6px;">
-                ${translateRegion(c.region, lang)}
+                ${escapeHtml(translateRegion(c.region, lang))}
               </div>
               <div style="display:flex; justify-content:space-between; gap:14px; margin-top:4px;">
-                <span style="color:#556266;">${t.global.tooltip.trials}</span>
-                <strong style="font-family:'JetBrains Mono', monospace;">${formatNumber(c.clinical_trials_count, lang)}</strong>
+                <span style="color:#556266;">${escapeHtml(t.global.tooltip.trials)}</span>
+                <strong style="font-family:'JetBrains Mono', monospace;">${escapeHtml(formatNumber(c.clinical_trials_count, lang))}</strong>
               </div>
               <div style="display:flex; justify-content:space-between; gap:14px; margin-top:2px;">
-                <span style="color:#D97742;">${t.global.tooltip.recruiting}</span>
-                <strong style="font-family:'JetBrains Mono', monospace; color:#D97742;">${formatNumber(c.recruiting_trials_count, lang)}</strong>
+                <span style="color:#D97742;">${escapeHtml(t.global.tooltip.recruiting)}</span>
+                <strong style="font-family:'JetBrains Mono', monospace; color:#D97742;">${escapeHtml(formatNumber(c.recruiting_trials_count, lang))}</strong>
               </div>
               <div style="display:flex; justify-content:space-between; gap:14px; margin-top:2px;">
-                <span style="color:#556266;">${t.global.tooltip.publications}</span>
-                <strong style="font-family:'JetBrains Mono', monospace;">${formatNumber(c.publications_count, lang)}</strong>
+                <span style="color:#556266;">${escapeHtml(t.global.tooltip.publications)}</span>
+                <strong style="font-family:'JetBrains Mono', monospace;">${escapeHtml(formatNumber(c.publications_count, lang))}</strong>
               </div>
             </div>
           `;
@@ -318,46 +318,57 @@ export const GlobalLandscapeSection: React.FC<GlobalLandscapeSectionProps> = ({ 
           const c = (param as { data?: { country?: CountryLandscapeItem } })?.data?.country;
           if (!c) return '';
           const name = lang === 'pt' ? c.name_pt || c.name_en : c.name_en;
+          const nursesRow =
+            c.nurses_per_100k !== null && c.nurses_per_100k !== undefined
+              ? `
+                <div style="display:flex; justify-content:space-between; gap:14px;">
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.nurses)}</span>
+                  <span style="font-family:'JetBrains Mono', monospace;">
+                    ${escapeHtml(formatNumber(c.nurses_per_100k, lang, 2))} ${escapeHtml(t.global.tooltip.per100k)}
+                  </span>
+                </div>`
+              : '';
           return `
-            <div style="min-width: 245px;">
+            <div style="min-width: 255px;">
               <div style="font-family: 'Fraunces', serif; font-weight: 600; font-size: 14px; color: #1C2526;">
-                ${name}
+                ${escapeHtml(name)}
               </div>
               <div style="font-size: 11px; color: #556266; margin-bottom: 8px;">
-                ${translateRegion(c.region, lang)}${c.who_data_year ? ` · ${t.global.tooltip.whoYear}: ${c.who_data_year}` : ''}
+                ${escapeHtml(translateRegion(c.region, lang))}${c.who_data_year ? ` · ${escapeHtml(t.global.tooltip.whoYear)}: ${escapeHtml(String(c.who_data_year))}` : ''}
               </div>
               <div style="border-top: 1px solid #E5E0D8; padding-top: 6px; display:flex; flex-direction:column; gap:3px;">
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#556266;">${t.global.tooltip.workforce}</span>
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.workforce)}</span>
                   <strong style="font-family:'JetBrains Mono', monospace; color:#1F6F68;">
-                    ${formatNumber(c.mental_health_workforce_per_100k, lang, 1)} ${t.global.tooltip.per100k}
+                    ${escapeHtml(formatNumber(c.mental_health_workforce_per_100k, lang, 1))} ${escapeHtml(t.global.tooltip.per100k)}
                   </strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#556266;">${t.global.tooltip.psychiatrists}</span>
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.psychiatrists)}</span>
                   <span style="font-family:'JetBrains Mono', monospace;">
-                    ${formatNumber(c.psychiatrists_per_100k, lang, 2)} ${t.global.tooltip.per100k}
+                    ${escapeHtml(formatNumber(c.psychiatrists_per_100k, lang, 2))} ${escapeHtml(t.global.tooltip.per100k)}
                   </span>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#556266;">${t.global.tooltip.psychologists}</span>
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.psychologists)}</span>
                   <span style="font-family:'JetBrains Mono', monospace;">
-                    ${formatNumber(c.psychologists_per_100k, lang, 2)} ${t.global.tooltip.per100k}
+                    ${escapeHtml(formatNumber(c.psychologists_per_100k, lang, 2))} ${escapeHtml(t.global.tooltip.per100k)}
                   </span>
                 </div>
+                ${nursesRow}
               </div>
               <div style="border-top: 1px solid #E5E0D8; margin-top: 6px; padding-top: 6px; display:flex; flex-direction:column; gap:3px;">
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#556266;">${t.global.tooltip.trials}</span>
-                  <strong style="font-family:'JetBrains Mono', monospace;">${formatNumber(c.clinical_trials_count, lang)}</strong>
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.trials)}</span>
+                  <strong style="font-family:'JetBrains Mono', monospace;">${escapeHtml(formatNumber(c.clinical_trials_count, lang))}</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#D97742;">${t.global.tooltip.recruiting}</span>
-                  <strong style="font-family:'JetBrains Mono', monospace; color:#D97742;">${formatNumber(c.recruiting_trials_count, lang)}</strong>
+                  <span style="color:#D97742;">${escapeHtml(t.global.tooltip.recruiting)}</span>
+                  <strong style="font-family:'JetBrains Mono', monospace; color:#D97742;">${escapeHtml(formatNumber(c.recruiting_trials_count, lang))}</strong>
                 </div>
                 <div style="display:flex; justify-content:space-between; gap:14px;">
-                  <span style="color:#556266;">${t.global.tooltip.publications}</span>
-                  <strong style="font-family:'JetBrains Mono', monospace;">${formatNumber(c.publications_count, lang)}</strong>
+                  <span style="color:#556266;">${escapeHtml(t.global.tooltip.publications)}</span>
+                  <strong style="font-family:'JetBrains Mono', monospace;">${escapeHtml(formatNumber(c.publications_count, lang))}</strong>
                 </div>
               </div>
             </div>
@@ -512,9 +523,11 @@ export const GlobalLandscapeSection: React.FC<GlobalLandscapeSectionProps> = ({ 
                             <strong className="text-[#1C2526]">
                               {formatNumber(reg.trials, lang)}
                             </strong>{' '}
-                            {lang === 'pt' ? 'ensaios' : 'trials'}
+                            {t.global.trialsShort}
                           </span>
-                          <span>{formatNumber(reg.publications, lang)} pub.</span>
+                          <span>
+                            {formatNumber(reg.publications, lang)} {t.global.pubsShort}
+                          </span>
                         </div>
                       </div>
                     ))}

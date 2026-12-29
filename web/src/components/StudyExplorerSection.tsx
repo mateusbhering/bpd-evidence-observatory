@@ -11,9 +11,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
-import { translateDesign, translateDomain } from '../i18n/translations';
+import { translateDesign, translateDomain, translateTherapy } from '../i18n/translations';
 import type { AuditedStudyItem, DatasetSlice, StudyExplorerData } from '../types/data';
-import { buildDoiUrl, formatNumber } from '../utils/formatters';
+import { buildDoiUrl, formatNumber, safeExternalUrl } from '../utils/formatters';
 import { SectionHeader } from './ui/SectionHeader';
 import { StateCard } from './ui/StateCard';
 
@@ -168,7 +168,8 @@ export const StudyExplorerSection: React.FC<StudyExplorerSectionProps> = ({ slic
   const renderStudyCard = (study: AuditedStudyItem) => {
     const dirStyle = getDirectionStyle(study.result_direction);
     const doiUrl = buildDoiUrl(study.doi);
-    const primaryUrl = study.url || doiUrl;
+    const safeSourceUrl = safeExternalUrl(study.url);
+    const primaryUrl = safeSourceUrl || doiUrl;
 
     return (
       <article
@@ -179,7 +180,7 @@ export const StudyExplorerSection: React.FC<StudyExplorerSectionProps> = ({ slic
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="rounded-md bg-[#1F6F68] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#FAF8F5]">
-              {study.therapy_id}
+              {translateTherapy(study.therapy_id, lang)}
             </span>
             <span className="rounded-md border border-[#E5E0D8] bg-[#FAF8F5] px-2.5 py-0.5 text-[11px] font-semibold text-[#1C2526]">
               {translateDesign(study.study_design, lang)}
@@ -296,9 +297,9 @@ export const StudyExplorerSection: React.FC<StudyExplorerSectionProps> = ({ slic
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             )}
-            {study.url && (
+            {safeSourceUrl && (
               <a
-                href={study.url}
+                href={safeSourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 rounded-lg border border-[#1F6F68]/25 bg-[#E7F2F0]/60 px-3 py-1 font-mono text-xs font-semibold text-[#1F6F68] transition-colors hover:bg-[#1F6F68] hover:text-[#FAF8F5]"
@@ -354,7 +355,7 @@ export const StudyExplorerSection: React.FC<StudyExplorerSectionProps> = ({ slic
                   <option value="all">{t.explorer.allTherapies}</option>
                   {therapyOptions.map((id) => (
                     <option key={id} value={id}>
-                      {id}
+                      {translateTherapy(id, lang)}
                     </option>
                   ))}
                 </select>
