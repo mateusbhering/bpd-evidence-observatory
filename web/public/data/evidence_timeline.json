@@ -1,0 +1,536 @@
+{
+  "yearly": [
+    {
+      "year": 2000,
+      "total_publications": 19,
+      "high_evidence_studies": 1,
+      "clinical_trials_started": 0,
+      "remission_recovery_mentions": 0,
+      "by_therapy": {
+        "DBT": 0,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 0,
+        "Other": 1
+      }
+    },
+    {
+      "year": 2001,
+      "total_publications": 22,
+      "high_evidence_studies": 4,
+      "clinical_trials_started": 3,
+      "remission_recovery_mentions": 0,
+      "by_therapy": {
+        "DBT": 1,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 2,
+        "Other": 1
+      }
+    },
+    {
+      "year": 2002,
+      "total_publications": 25,
+      "high_evidence_studies": 10,
+      "clinical_trials_started": 4,
+      "remission_recovery_mentions": 1,
+      "by_therapy": {
+        "DBT": 2,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 2,
+        "Other": 6
+      }
+    },
+    {
+      "year": 2003,
+      "total_publications": 32,
+      "high_evidence_studies": 11,
+      "clinical_trials_started": 2,
+      "remission_recovery_mentions": 2,
+      "by_therapy": {
+        "DBT": 2,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 1,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 3
+      }
+    },
+    {
+      "year": 2004,
+      "total_publications": 36,
+      "high_evidence_studies": 17,
+      "clinical_trials_started": 12,
+      "remission_recovery_mentions": 3,
+      "by_therapy": {
+        "DBT": 1,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 2,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 4,
+        "Other": 9
+      }
+    },
+    {
+      "year": 2005,
+      "total_publications": 42,
+      "high_evidence_studies": 15,
+      "clinical_trials_started": 4,
+      "remission_recovery_mentions": 3,
+      "by_therapy": {
+        "DBT": 4,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 4,
+        "Other": 7
+      }
+    },
+    {
+      "year": 2006,
+      "total_publications": 44,
+      "high_evidence_studies": 17,
+      "clinical_trials_started": 2,
+      "remission_recovery_mentions": 5,
+      "by_therapy": {
+        "DBT": 2,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 1,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 4,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 6,
+        "Other": 4
+      }
+    },
+    {
+      "year": 2007,
+      "total_publications": 49,
+      "high_evidence_studies": 14,
+      "clinical_trials_started": 3,
+      "remission_recovery_mentions": 1,
+      "by_therapy": {
+        "DBT": 2,
+        "MBT": 1,
+        "Schema Therapy": 0,
+        "TFP": 2,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 2,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 2
+      }
+    },
+    {
+      "year": 2008,
+      "total_publications": 51,
+      "high_evidence_studies": 23,
+      "clinical_trials_started": 1,
+      "remission_recovery_mentions": 3,
+      "by_therapy": {
+        "DBT": 4,
+        "MBT": 1,
+        "Schema Therapy": 0,
+        "TFP": 4,
+        "GPM": 0,
+        "STEPPS": 1,
+        "CBT & ACT": 3,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 3,
+        "Other": 7
+      }
+    },
+    {
+      "year": 2009,
+      "total_publications": 57,
+      "high_evidence_studies": 24,
+      "clinical_trials_started": 6,
+      "remission_recovery_mentions": 4,
+      "by_therapy": {
+        "DBT": 2,
+        "MBT": 0,
+        "Schema Therapy": 3,
+        "TFP": 0,
+        "GPM": 2,
+        "STEPPS": 3,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 8
+      }
+    },
+    {
+      "year": 2010,
+      "total_publications": 46,
+      "high_evidence_studies": 23,
+      "clinical_trials_started": 12,
+      "remission_recovery_mentions": 5,
+      "by_therapy": {
+        "DBT": 6,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 2,
+        "GPM": 0,
+        "STEPPS": 1,
+        "CBT & ACT": 2,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 7
+      }
+    },
+    {
+      "year": 2011,
+      "total_publications": 37,
+      "high_evidence_studies": 11,
+      "clinical_trials_started": 7,
+      "remission_recovery_mentions": 3,
+      "by_therapy": {
+        "DBT": 3,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 1,
+        "Other": 6
+      }
+    },
+    {
+      "year": 2012,
+      "total_publications": 51,
+      "high_evidence_studies": 24,
+      "clinical_trials_started": 12,
+      "remission_recovery_mentions": 4,
+      "by_therapy": {
+        "DBT": 9,
+        "MBT": 2,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 3,
+        "Other": 8
+      }
+    },
+    {
+      "year": 2013,
+      "total_publications": 51,
+      "high_evidence_studies": 23,
+      "clinical_trials_started": 6,
+      "remission_recovery_mentions": 6,
+      "by_therapy": {
+        "DBT": 4,
+        "MBT": 2,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 2,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 9
+      }
+    },
+    {
+      "year": 2014,
+      "total_publications": 58,
+      "high_evidence_studies": 26,
+      "clinical_trials_started": 11,
+      "remission_recovery_mentions": 7,
+      "by_therapy": {
+        "DBT": 6,
+        "MBT": 3,
+        "Schema Therapy": 1,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 3,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 3,
+        "Other": 10
+      }
+    },
+    {
+      "year": 2015,
+      "total_publications": 59,
+      "high_evidence_studies": 24,
+      "clinical_trials_started": 10,
+      "remission_recovery_mentions": 9,
+      "by_therapy": {
+        "DBT": 7,
+        "MBT": 2,
+        "Schema Therapy": 0,
+        "TFP": 2,
+        "GPM": 1,
+        "STEPPS": 0,
+        "CBT & ACT": 2,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 4,
+        "Other": 6
+      }
+    },
+    {
+      "year": 2016,
+      "total_publications": 45,
+      "high_evidence_studies": 28,
+      "clinical_trials_started": 11,
+      "remission_recovery_mentions": 7,
+      "by_therapy": {
+        "DBT": 4,
+        "MBT": 3,
+        "Schema Therapy": 2,
+        "TFP": 0,
+        "GPM": 3,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 3,
+        "Other": 12
+      }
+    },
+    {
+      "year": 2017,
+      "total_publications": 47,
+      "high_evidence_studies": 25,
+      "clinical_trials_started": 10,
+      "remission_recovery_mentions": 1,
+      "by_therapy": {
+        "DBT": 5,
+        "MBT": 3,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 0,
+        "CBT & ACT": 7,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 1,
+        "Other": 8
+      }
+    },
+    {
+      "year": 2018,
+      "total_publications": 55,
+      "high_evidence_studies": 36,
+      "clinical_trials_started": 9,
+      "remission_recovery_mentions": 7,
+      "by_therapy": {
+        "DBT": 11,
+        "MBT": 3,
+        "Schema Therapy": 1,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 1,
+        "CBT & ACT": 1,
+        "Digital & Blended": 1,
+        "Pharmacotherapy": 4,
+        "Other": 13
+      }
+    },
+    {
+      "year": 2019,
+      "total_publications": 64,
+      "high_evidence_studies": 38,
+      "clinical_trials_started": 15,
+      "remission_recovery_mentions": 7,
+      "by_therapy": {
+        "DBT": 6,
+        "MBT": 4,
+        "Schema Therapy": 0,
+        "TFP": 1,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 5,
+        "Other": 22
+      }
+    },
+    {
+      "year": 2020,
+      "total_publications": 46,
+      "high_evidence_studies": 30,
+      "clinical_trials_started": 14,
+      "remission_recovery_mentions": 15,
+      "by_therapy": {
+        "DBT": 12,
+        "MBT": 3,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 4,
+        "Other": 9
+      }
+    },
+    {
+      "year": 2021,
+      "total_publications": 50,
+      "high_evidence_studies": 29,
+      "clinical_trials_started": 24,
+      "remission_recovery_mentions": 11,
+      "by_therapy": {
+        "DBT": 6,
+        "MBT": 3,
+        "Schema Therapy": 1,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 1,
+        "CBT & ACT": 0,
+        "Digital & Blended": 1,
+        "Pharmacotherapy": 2,
+        "Other": 14
+      }
+    },
+    {
+      "year": 2022,
+      "total_publications": 47,
+      "high_evidence_studies": 33,
+      "clinical_trials_started": 17,
+      "remission_recovery_mentions": 5,
+      "by_therapy": {
+        "DBT": 8,
+        "MBT": 4,
+        "Schema Therapy": 1,
+        "TFP": 0,
+        "GPM": 1,
+        "STEPPS": 1,
+        "CBT & ACT": 0,
+        "Digital & Blended": 1,
+        "Pharmacotherapy": 3,
+        "Other": 14
+      }
+    },
+    {
+      "year": 2023,
+      "total_publications": 45,
+      "high_evidence_studies": 26,
+      "clinical_trials_started": 20,
+      "remission_recovery_mentions": 3,
+      "by_therapy": {
+        "DBT": 6,
+        "MBT": 2,
+        "Schema Therapy": 0,
+        "TFP": 2,
+        "GPM": 1,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 2,
+        "Pharmacotherapy": 2,
+        "Other": 11
+      }
+    },
+    {
+      "year": 2024,
+      "total_publications": 49,
+      "high_evidence_studies": 33,
+      "clinical_trials_started": 24,
+      "remission_recovery_mentions": 9,
+      "by_therapy": {
+        "DBT": 8,
+        "MBT": 6,
+        "Schema Therapy": 1,
+        "TFP": 0,
+        "GPM": 2,
+        "STEPPS": 0,
+        "CBT & ACT": 3,
+        "Digital & Blended": 1,
+        "Pharmacotherapy": 4,
+        "Other": 8
+      }
+    },
+    {
+      "year": 2025,
+      "total_publications": 57,
+      "high_evidence_studies": 36,
+      "clinical_trials_started": 21,
+      "remission_recovery_mentions": 13,
+      "by_therapy": {
+        "DBT": 12,
+        "MBT": 5,
+        "Schema Therapy": 1,
+        "TFP": 1,
+        "GPM": 2,
+        "STEPPS": 0,
+        "CBT & ACT": 1,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 4,
+        "Other": 10
+      }
+    },
+    {
+      "year": 2026,
+      "total_publications": 533,
+      "high_evidence_studies": 155,
+      "clinical_trials_started": 20,
+      "remission_recovery_mentions": 47,
+      "by_therapy": {
+        "DBT": 30,
+        "MBT": 6,
+        "Schema Therapy": 6,
+        "TFP": 1,
+        "GPM": 4,
+        "STEPPS": 1,
+        "CBT & ACT": 2,
+        "Digital & Blended": 2,
+        "Pharmacotherapy": 25,
+        "Other": 78
+      }
+    },
+    {
+      "year": 2027,
+      "total_publications": 4,
+      "high_evidence_studies": 2,
+      "clinical_trials_started": 5,
+      "remission_recovery_mentions": 0,
+      "by_therapy": {
+        "DBT": 0,
+        "MBT": 0,
+        "Schema Therapy": 0,
+        "TFP": 0,
+        "GPM": 0,
+        "STEPPS": 0,
+        "CBT & ACT": 0,
+        "Digital & Blended": 0,
+        "Pharmacotherapy": 1,
+        "Other": 1
+      }
+    }
+  ]
+}

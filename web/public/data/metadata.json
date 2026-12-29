@@ -1,0 +1,50 @@
+{
+  "generated_at": "2026-12-29T23:44:47Z",
+  "pipeline_version": "1.0.0",
+  "stack": {
+    "orchestrator": "Apache Airflow",
+    "compute": "PySpark + Delta Lake",
+    "extractor": "Ollama (qwen2.5:7b) + Deterministic Clinical Parser"
+  },
+  "sources": [
+    {
+      "id": "clinicaltrials",
+      "name": "ClinicalTrials.gov API v2",
+      "url": "https://clinicaltrials.gov",
+      "records_ingested": 293,
+      "last_fetched": "2026-12-29T23:03:16Z"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex Scientific Works API",
+      "url": "https://openalex.org",
+      "records_ingested": 1100,
+      "last_fetched": "2026-12-29T23:03:37Z"
+    },
+    {
+      "id": "pubmed",
+      "name": "NCBI PubMed E-utilities",
+      "url": "https://pubmed.ncbi.nlm.nih.gov",
+      "records_ingested": 800,
+      "last_fetched": "2026-12-29T23:04:03Z"
+    },
+    {
+      "id": "who_gho",
+      "name": "WHO Global Health Observatory (GHO)",
+      "url": "https://www.who.int/data/gho",
+      "records_ingested": 373,
+      "last_fetched": "2026-12-29T23:04:07Z"
+    }
+  ],
+  "quality_gate": {
+    "total_candidates": 770,
+    "extracted_records": 770,
+    "quote_verified_count": 769,
+    "quarantined_count": 1,
+    "pass_rate_pct": 99.9,
+    "extraction_methods": {
+      "ollama_qwen": 32,
+      "deterministic_clinical_parser": 738
+    }
+  }
+}

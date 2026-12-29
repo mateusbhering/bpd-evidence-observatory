@@ -1,0 +1,750 @@
+{
+  "therapies": [
+    {
+      "therapy_id": "DBT",
+      "name_en": "Dialectical Behavior Therapy (DBT)",
+      "name_pt": "Terapia Comportamental Dialética (DBT)",
+      "category": "psychotherapy",
+      "description_en": "Structured, skills-based psychotherapy combining individual therapy, group skills training (mindfulness, distress tolerance, emotion regulation, interpersonal effectiveness), and coaching; carries the largest randomized trial evidence base for reducing self-harm and BPD symptom severity.",
+      "description_pt": "Psicoterapia estruturada baseada em habilidades que combina terapia individual, treino de habilidades em grupo (mindfulness, tolerância ao mal-estar, regulação emocional e efetividade interpessoal) e suporte em crise; possui a maior base de ensaios clínicos randomizados para redução de autoagressão e gravidade dos sintomas de TPB.",
+      "total_studies": 169,
+      "rct_count": 102,
+      "meta_analysis_count": 16,
+      "clinical_trials_count": 65,
+      "directions": {
+        "significant_improvement": 55,
+        "partial_improvement": 7,
+        "no_difference": 6,
+        "inconclusive": 101
+      },
+      "positive_rate_pct": 91.2,
+      "by_outcome_domain": [
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 71,
+          "significant_improvement": 26,
+          "partial_improvement": 2,
+          "no_difference": 2,
+          "inconclusive": 41
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 29,
+          "significant_improvement": 8,
+          "partial_improvement": 2,
+          "no_difference": 2,
+          "inconclusive": 17
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 28,
+          "significant_improvement": 6,
+          "partial_improvement": 1,
+          "no_difference": 1,
+          "inconclusive": 20
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 19,
+          "significant_improvement": 9,
+          "partial_improvement": 2,
+          "no_difference": 0,
+          "inconclusive": 8
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 13,
+          "significant_improvement": 5,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 8
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 5,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 1,
+          "inconclusive": 4
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 4,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 3
+        }
+      ]
+    },
+    {
+      "therapy_id": "Pharmacotherapy",
+      "name_en": "Pharmacotherapy (Adjunctive)",
+      "name_pt": "Farmacoterapia (Adjuvante)",
+      "category": "pharmacotherapy",
+      "description_en": "Pharmacological trials evaluating antipsychotics, mood stabilizers, antidepressants, or other agents in BPD. Major clinical guidelines (NICE CG78, APA 2024) and the 2022 Cochrane Review emphasize that no medication is a first-line cure for core BPD; pharmacotherapy is strictly adjunctive for co-occurring psychiatric disorders or time-limited targeted symptom management.",
+      "description_pt": "Ensaios farmacológicos que avaliam antipsicóticos, estabilizadores de humor, antidepressivos ou outros agentes no TPB. Diretrizes internacionais (NICE CG78, APA 2024) e a Revisão Cochrane de 2022 enfatizam que nenhum medicamento é tratamento curativo de primeira linha para o núcleo do TPB; a farmacoterapia tem papel adjuvante para transtornos comórbidos ou manejo focal e monitorado de sintomas.",
+      "total_studies": 127,
+      "rct_count": 85,
+      "meta_analysis_count": 16,
+      "clinical_trials_count": 45,
+      "directions": {
+        "significant_improvement": 43,
+        "partial_improvement": 6,
+        "no_difference": 6,
+        "inconclusive": 72
+      },
+      "positive_rate_pct": 89.1,
+      "by_outcome_domain": [
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 40,
+          "significant_improvement": 15,
+          "partial_improvement": 0,
+          "no_difference": 3,
+          "inconclusive": 22
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 34,
+          "significant_improvement": 7,
+          "partial_improvement": 2,
+          "no_difference": 2,
+          "inconclusive": 23
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 26,
+          "significant_improvement": 12,
+          "partial_improvement": 2,
+          "no_difference": 1,
+          "inconclusive": 11
+        },
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 16,
+          "significant_improvement": 6,
+          "partial_improvement": 1,
+          "no_difference": 0,
+          "inconclusive": 9
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 4,
+          "significant_improvement": 0,
+          "partial_improvement": 1,
+          "no_difference": 0,
+          "inconclusive": 3
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 4,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 3
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 3,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    },
+    {
+      "therapy_id": "MBT",
+      "name_en": "Mentalization-Based Treatment (MBT)",
+      "name_pt": "Terapia Baseada na Mentalização (MBT)",
+      "category": "psychotherapy",
+      "description_en": "Psychodynamically rooted, attachment-informed psychotherapy designed to strengthen mentalizing—the capacity to understand one's own and others' mental states, particularly under emotional stress—demonstrating robust reductions in self-harm, suicidality, and hospitalizations.",
+      "description_pt": "Psicoterapia de base psicodinâmica e teoria do apego voltada a fortalecer a mentalização — a capacidade de compreender os próprios estados mentais e os dos outros, especialmente sob estresse emocional — com evidências robustas na redução de autoagressão, suicidalidade e internações.",
+      "total_studies": 53,
+      "rct_count": 34,
+      "meta_analysis_count": 5,
+      "clinical_trials_count": 16,
+      "directions": {
+        "significant_improvement": 10,
+        "partial_improvement": 2,
+        "no_difference": 6,
+        "inconclusive": 35
+      },
+      "positive_rate_pct": 66.7,
+      "by_outcome_domain": [
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 16,
+          "significant_improvement": 4,
+          "partial_improvement": 0,
+          "no_difference": 1,
+          "inconclusive": 11
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 12,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 1,
+          "inconclusive": 9
+        },
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 8,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 2,
+          "inconclusive": 4
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 6,
+          "significant_improvement": 1,
+          "partial_improvement": 1,
+          "no_difference": 1,
+          "inconclusive": 3
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 5,
+          "significant_improvement": 1,
+          "partial_improvement": 1,
+          "no_difference": 1,
+          "inconclusive": 2
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 4,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 4
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 2,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 2
+        }
+      ]
+    },
+    {
+      "therapy_id": "CBT & ACT",
+      "name_en": "Cognitive Behavioral & Acceptance Approaches (CBT / ACT)",
+      "name_pt": "Abordagens Cognitivo-Comportamentais e de Aceitação (TCC / ACT)",
+      "category": "psychotherapy",
+      "description_en": "Broader evidence-based cognitive-behavioral, acceptance-based, emotion regulation group (ERGT), cognitive analytic (CAT), and metacognitive therapies adapted for BPD symptoms, impulsivity, and co-occurring depression or anxiety.",
+      "description_pt": "Abordagens baseadas em evidências como Terapia Cognitivo-Comportamental (TCC), Terapia de Aceitação e Compromisso (ACT), Terapia de Grupo de Regulação Emocional (ERGT), Terapia Cognitivo-Analítica (CAT) e intervenções metacognitivas adaptadas para sintomas de TPB e comorbidades.",
+      "total_studies": 38,
+      "rct_count": 35,
+      "meta_analysis_count": 0,
+      "clinical_trials_count": 12,
+      "directions": {
+        "significant_improvement": 13,
+        "partial_improvement": 1,
+        "no_difference": 0,
+        "inconclusive": 24
+      },
+      "positive_rate_pct": 100.0,
+      "by_outcome_domain": [
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 9,
+          "significant_improvement": 8,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 9,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 8
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 8,
+          "significant_improvement": 1,
+          "partial_improvement": 1,
+          "no_difference": 0,
+          "inconclusive": 6
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 4,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 4
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 4,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 2
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 2,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 2
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 2,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    },
+    {
+      "therapy_id": "GPM",
+      "name_en": "Good Psychiatric Management (GPM)",
+      "name_pt": "Manejo Psiquiátrico Estruturado (GPM)",
+      "category": "generalist",
+      "description_en": "Evidence-based generalist care models—including Good Psychiatric Management (GPM) and Structured Clinical Management (SCM)—combining psychoeducation, case management, interpersonal hypersensitivity focus, and structured crisis planning to expand scalable, effective care beyond specialty clinics.",
+      "description_pt": "Modelos generalistas estruturados baseados em evidências — incluindo Good Psychiatric Management (GPM) e Structured Clinical Management (SCM) — que combinam psicoeducação, gestão de caso, foco na hipersensibilidade interpessoal e plano de crise, ampliando o acesso a cuidado eficaz fora de centros hiperespecializados.",
+      "total_studies": 23,
+      "rct_count": 23,
+      "meta_analysis_count": 0,
+      "clinical_trials_count": 4,
+      "directions": {
+        "significant_improvement": 6,
+        "partial_improvement": 1,
+        "no_difference": 0,
+        "inconclusive": 16
+      },
+      "positive_rate_pct": 100.0,
+      "by_outcome_domain": [
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 9,
+          "significant_improvement": 3,
+          "partial_improvement": 1,
+          "no_difference": 0,
+          "inconclusive": 5
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 9,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 9
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 3,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 1,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 1,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    },
+    {
+      "therapy_id": "TFP",
+      "name_en": "Transference-Focused Psychotherapy (TFP)",
+      "name_pt": "Psicoterapia Focada na Transferência (TFP)",
+      "category": "psychotherapy",
+      "description_en": "Manualized psychodynamic psychotherapy rooted in object relations theory that uses the therapeutic relationship to integrate split representations of self and others, improving identity cohesion, anger, suicidality, and reflective functioning.",
+      "description_pt": "Psicoterapia psicodinâmica manualizada, fundamentada na teoria das relações objetais, que utiliza a relação terapêutica para integrar representações fragmentadas de si e dos outros, promovendo coesão identitária, redução da suicidalidade e melhora do funcionamento reflexivo.",
+      "total_studies": 19,
+      "rct_count": 18,
+      "meta_analysis_count": 0,
+      "clinical_trials_count": 2,
+      "directions": {
+        "significant_improvement": 3,
+        "partial_improvement": 1,
+        "no_difference": 0,
+        "inconclusive": 15
+      },
+      "positive_rate_pct": 100.0,
+      "by_outcome_domain": [
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 6,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 5
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 6,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 5
+        },
+        {
+          "domain_id": "hospitalization_crisis",
+          "label_en": "Hospitalization & Crisis Utilization",
+          "label_pt": "Hospitalização e Uso de Serviços de Crise",
+          "total": 2,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 2
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 2,
+          "significant_improvement": 0,
+          "partial_improvement": 1,
+          "no_difference": 0,
+          "inconclusive": 1
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 1,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 1,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        },
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 1,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    },
+    {
+      "therapy_id": "Schema Therapy",
+      "name_en": "Schema Therapy",
+      "name_pt": "Terapia do Esquema",
+      "category": "psychotherapy",
+      "description_en": "Integrative psychotherapy combining cognitive, behavioral, experiential, and attachment techniques to identify and heal early maladaptive schemas and schema modes, showing strong outcomes in BPD symptom reduction, treatment retention, and quality of life.",
+      "description_pt": "Psicoterapia integrativa que combina técnicas cognitivas, comportamentais, vivenciais e de apego para identificar e transformar esquemas iniciais desadaptativos e modos de esquema, com resultados consistentes na redução de sintomas do TPB, adesão ao tratamento e qualidade de vida.",
+      "total_studies": 17,
+      "rct_count": 12,
+      "meta_analysis_count": 0,
+      "clinical_trials_count": 6,
+      "directions": {
+        "significant_improvement": 4,
+        "partial_improvement": 0,
+        "no_difference": 1,
+        "inconclusive": 12
+      },
+      "positive_rate_pct": 80.0,
+      "by_outcome_domain": [
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 8,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 1,
+          "inconclusive": 6
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 6,
+          "significant_improvement": 2,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 4
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 2,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 2
+        },
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 1,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        }
+      ]
+    },
+    {
+      "therapy_id": "STEPPS",
+      "name_en": "Systems Training for Emotional Predictability and Problem Solving (STEPPS)",
+      "name_pt": "Treinamento de Sistemas para Previsibilidade Emocional e Resolução de Problemas (STEPPS)",
+      "category": "psychotherapy",
+      "description_en": "Manualized 20-week cognitive-behavioral group adjunct program focusing on emotion management, behavioral skills, and engaging the patient's support system (family, friends, clinicians) in a shared language of emotional intensity.",
+      "description_pt": "Programa adjuvante grupal cognitivo-comportamental manualizado de 20 semanas, focado no manejo emocional, habilidades comportamentais e engajamento da rede de apoio (família, amigos e profissionais) por meio de uma linguagem compartilhada sobre intensidade emocional.",
+      "total_studies": 9,
+      "rct_count": 7,
+      "meta_analysis_count": 0,
+      "clinical_trials_count": 2,
+      "directions": {
+        "significant_improvement": 5,
+        "partial_improvement": 0,
+        "no_difference": 0,
+        "inconclusive": 4
+      },
+      "positive_rate_pct": 100.0,
+      "by_outcome_domain": [
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 4,
+          "significant_improvement": 4,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 3,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 3
+        },
+        {
+          "domain_id": "emotion_regulation",
+          "label_en": "Emotion Regulation & Impulsivity",
+          "label_pt": "Regulação Emocional e Impulsividade",
+          "total": 1,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "interpersonal_functioning",
+          "label_en": "Interpersonal & Psychosocial Functioning",
+          "label_pt": "Funcionamento Interpessoal e Psicossocial",
+          "total": 1,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    },
+    {
+      "therapy_id": "Digital & Blended",
+      "name_en": "Digital, App-Based & Internet-Delivered Interventions",
+      "name_pt": "Intervenções Digitais, por Aplicativo e Híbridas",
+      "category": "digital",
+      "description_en": "Internet-delivered psychotherapy, smartphone applications, ecological momentary interventions, telepsychotherapy, and blended care programs designed to broaden geographic access and reinforce therapeutic skills between sessions.",
+      "description_pt": "Psicoterapias mediadas pela internet, aplicativos móveis, intervenções ecológicas momentâneas, telepsicoterapia e modelos híbridos criados para ampliar o acesso geográfico e reforçar o treino de habilidades terapêuticas entre sessões.",
+      "total_studies": 8,
+      "rct_count": 3,
+      "meta_analysis_count": 3,
+      "clinical_trials_count": 5,
+      "directions": {
+        "significant_improvement": 5,
+        "partial_improvement": 0,
+        "no_difference": 1,
+        "inconclusive": 2
+      },
+      "positive_rate_pct": 83.3,
+      "by_outcome_domain": [
+        {
+          "domain_id": "symptom_severity",
+          "label_en": "Overall BPD Symptom Severity",
+          "label_pt": "Gravidade Global dos Sintomas de TPB",
+          "total": 4,
+          "significant_improvement": 3,
+          "partial_improvement": 0,
+          "no_difference": 1,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "self_harm_suicidality",
+          "label_en": "Self-Harm & Suicidality",
+          "label_pt": "Autoagressão e Suicidalidade",
+          "total": 2,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        },
+        {
+          "domain_id": "quality_of_life",
+          "label_en": "Quality of Life & Depression/Anxiety",
+          "label_pt": "Qualidade de Vida, Depressão e Ansiedade",
+          "total": 1,
+          "significant_improvement": 1,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 0
+        },
+        {
+          "domain_id": "remission",
+          "label_en": "Symptom Remission & Recovery",
+          "label_pt": "Remissão Sintomática e Recuperação",
+          "total": 1,
+          "significant_improvement": 0,
+          "partial_improvement": 0,
+          "no_difference": 0,
+          "inconclusive": 1
+        }
+      ]
+    }
+  ],
+  "outcome_domains": [
+    {
+      "domain_id": "remission",
+      "label_en": "Symptom Remission & Recovery",
+      "label_pt": "Remissão Sintomática e Recuperação"
+    },
+    {
+      "domain_id": "self_harm_suicidality",
+      "label_en": "Self-Harm & Suicidality",
+      "label_pt": "Autoagressão e Suicidalidade"
+    },
+    {
+      "domain_id": "symptom_severity",
+      "label_en": "Overall BPD Symptom Severity",
+      "label_pt": "Gravidade Global dos Sintomas de TPB"
+    },
+    {
+      "domain_id": "emotion_regulation",
+      "label_en": "Emotion Regulation & Impulsivity",
+      "label_pt": "Regulação Emocional e Impulsividade"
+    },
+    {
+      "domain_id": "interpersonal_functioning",
+      "label_en": "Interpersonal & Psychosocial Functioning",
+      "label_pt": "Funcionamento Interpessoal e Psicossocial"
+    },
+    {
+      "domain_id": "quality_of_life",
+      "label_en": "Quality of Life & Depression/Anxiety",
+      "label_pt": "Qualidade de Vida, Depressão e Ansiedade"
+    },
+    {
+      "domain_id": "hospitalization_crisis",
+      "label_en": "Hospitalization & Crisis Utilization",
+      "label_pt": "Hospitalização e Uso de Serviços de Crise"
+    }
+  ]
+}

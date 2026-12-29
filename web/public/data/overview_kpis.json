@@ -1,0 +1,16 @@
+{
+  "total_publications_analyzed": 1795,
+  "high_evidence_studies": 769,
+  "global_clinical_trials": 293,
+  "countries_with_research": 70,
+  "therapies_evaluated": 9,
+  "positive_evidence_share_pct": 90.7,
+  "active_recruiting_trials": 62,
+  "longitudinal_remission_benchmark": {
+    "ten_year_remission_pct": 93.0,
+    "two_year_remission_pct": 34.5,
+    "six_year_remission_pct": 68.6,
+    "source_label": "McLean Study of Adult Development (Zanarini et al., Am J Psychiatry)",
+    "doi": "10.1176/appi.ajp.2011.11101550"
+  }
+}
