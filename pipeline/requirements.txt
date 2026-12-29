@@ -1,0 +1,11 @@
+# Core Lakehouse & Compute
+pyspark==3.5.3
+delta-spark==3.2.1
+
+# HTTP Ingestion & Validation
+httpx>=0.27.0,<1.0.0
+pydantic>=2.7.0,<3.0.0
+pyyaml>=6.0.1,<7.0.0
+
+# Testing
+pytest>=8.0.0,<9.0.0

@@ -1,0 +1,41 @@
+# Local Lakehouse Storage (reproducible via pipeline)
+data/raw/
+data/bronze/
+data/silver/
+data/gold/
+
+# Keep static Gold JSON exports tracked for Vercel / GitHub Pages
+!web/public/data/
+!web/public/data/*.json
+
+# Airflow local artifacts & logs
+logs/
+airflow.db
+airflow.cfg
+webserver_config.py
+standalone_admin_password.txt
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Node / Frontend
+node_modules/
+web/node_modules/
+web/dist/
+web/.vercel/
+
+# OS & Environment
+.DS_Store
+.env
+.env.local
+*.log

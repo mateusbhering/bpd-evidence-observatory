@@ -1,0 +1,41 @@
+FROM apache/airflow:2.10.4-python3.11
+
+USER root
+
+# Install OpenJDK 17 and minimal OS utilities for PySpark + Delta Lake
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      openjdk-17-jre-headless \
+      procps \
+      curl && \
+    ARCH="$(dpkg --print-architecture)" && \
+    ln -sfn "/usr/lib/jvm/java-17-openjdk-${ARCH}" /usr/lib/jvm/default-java && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# Architecture-independent JAVA_HOME working on both arm64 (Apple Silicon) and amd64
+ENV JAVA_HOME=/usr/lib/jvm/default-java
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+
+# Pre-create project directories with airflow ownership
+RUN mkdir -p /opt/airflow/data/raw \
+             /opt/airflow/data/bronze \
+             /opt/airflow/data/silver \
+             /opt/airflow/data/gold \
+             /opt/airflow/web/public/data \
+             /home/airflow/.ivy2 && \
+    chown -R airflow:root /opt/airflow/data /opt/airflow/web /home/airflow/.ivy2
+
+USER airflow
+
+COPY pipeline/requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt && \
+    rm -f /tmp/requirements.txt
+
+ENV PYTHONPATH="/opt/airflow/pipeline/src:/opt/airflow"
+ENV BPD_PROJECT_ROOT="/opt/airflow"
+ENV BPD_DATA_DIR="/opt/airflow/data"
+ENV BPD_CONFIG_DIR="/opt/airflow/pipeline/config"
+ENV BPD_WEB_DATA_DIR="/opt/airflow/web/public/data"
+ENV PYSPARK_PYTHON=python3
+ENV PYSPARK_DRIVER_PYTHON=python3
