@@ -1,4 +1,5 @@
 import React from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import { EvidenceTimelineSection } from './components/EvidenceTimelineSection';
 import { GlobalLandscapeSection } from './components/GlobalLandscapeSection';
 import { HeroSection } from './components/HeroSection';
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
       </main>
 
       <MethodologyFooter slice={data.metadata} />
+      <Analytics />
     </div>
   );
 };
